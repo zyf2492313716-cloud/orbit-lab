@@ -4,6 +4,8 @@
 
 Watch the 56-second demo: https://youtu.be/l3JaMp4sp0A
 
+Devpost submission: https://devpost.com/software/orbit-lab-m7z6qj
+
 ## What it does
 
 - A warm amber Sun sits at the centre of a tilted orbital plane traced by 36 cyan dots.
