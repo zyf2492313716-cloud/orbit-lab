@@ -41,7 +41,7 @@ Lens Studio may rebuild its local `Cache/` the first time it opens the project; 
 
 - One TypeScript component, [`Assets/OrbitDirector.ts`](Assets/OrbitDirector.ts), owns the animation: orbital position, Earth and Moon transforms, axis tilt, marker highlight, HUD text, daylight formula and gesture handlers.
 - The scene is authored in Lens Studio using the **Spectacles Base Template**, with eight custom Unlit materials under `Assets/Materials/Orbit*.mat`.
-- The project was driven through Lens Studio MCP tools and TypeScript live compilation.
+- The project was driven through Lens Studio MCP tools and TypeScript live compilation. Lens Studio 5.25.2's CLAD plugin exposes that MCP route for third-party coding agents; see [`devpost/clad-workflow.md`](devpost/clad-workflow.md).
 - Planning and build notes for the hackathon are in [`devpost/design-brief.md`](devpost/design-brief.md) and [`devpost/build-notes.md`](devpost/build-notes.md).
 
 ## Repo layout

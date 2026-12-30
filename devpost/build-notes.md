@@ -22,3 +22,4 @@
 ## Third-party / pre-existing work
 - Built from the official Snap `Base Template` for Spectacles in Lens Studio 5.25.2.
 - Scene built with Lens Studio MCP tools; planning brief written from the Lens design; no external code copied.
+- Lens Studio 5.25.2's CLAD plugin exposes the MCP route for third-party coding agents; the build used that route. See `devpost/clad-workflow.md` for the exact sequence and the boundary between verified and unverified parts.
