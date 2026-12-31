@@ -2,9 +2,11 @@
 
 **Orbit Lab** is a Snap Spectacles Lens for the **Learn AR with SPECS** hackathon. It puts a Sun-centred model of Earth's tilted orbit into the room, computes daylight at 40°N from the geometry of that tilt, and turns the reason for the seasons into a short lesson you can inspect in Lens Studio Preview.
 
-Watch the 74-second orbit and quiz demo (recorded before Tilt Lab; current Tilt Lab captures are below): https://youtu.be/Bq-W88CAj4M
+Watch the 2:25 walkthrough built from fresh Preview captures and the recorded LEAF run: https://youtu.be/XdfgIVQVHm8
 
 Devpost submission: https://devpost.com/software/orbit-lab-m7z6qj
+
+Teacher notes, age band, lesson sequence and accessibility guidance: [`Docs/teacher-guide.md`](Docs/teacher-guide.md).
 
 ## What it does
 
