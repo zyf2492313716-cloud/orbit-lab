@@ -23,7 +23,7 @@ Devpost submission: https://devpost.com/software/orbit-lab-m7z6qj
 | --- | --- | --- |
 | Day 172, June solstice | Why 14.9 h at 40°N? | A · North Pole tilts toward Sun |
 | Day 265, September equinox | What happens at 40°N today? | A · Day and night are nearly equal |
-| Day 355, December solstice | What if Earth's tilt were 0°? | B · No seasons, about 12 h all year |
+| Day 355, December solstice | What if Earth's tilt were 0°? | B · No tilt: about 12 h all year |
 
 ### Tilt Lab
 
@@ -31,7 +31,7 @@ After the third answer, the orbit stops at day 355 and the Tilt Lab opens on the
 
 - Tap or click the left third for 0°, the right third for 45°, or the centre to reset to 23.5°.
 - The axis, Earth, label and daylight number update immediately.
-- 0° tilt shows `Daylight 12.0 h` and `No seasons`.
+- 0° tilt shows `12.0 h` and `No tilt-driven seasons`.
 - 45° tilt shows `Daylight 4.4 h` and `Extreme seasons`.
 - Reset to 23.5° is gated: the user must try both 0° and 45° before the centre completes the lesson. Completion shows `LESSON COMPLETE · 3/3` with `0° -> 12.0 h · 45° -> 4.4 h · Tilt controls seasons`.
 

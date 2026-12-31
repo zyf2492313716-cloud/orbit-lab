@@ -24,7 +24,7 @@ Observed values:
 - Day 172, 23.5°: 14.85 h, HUD `14.9 h`
 - Day 265, 23.5°: 12.00 h, HUD `12.0 h`
 - Day 355, 23.5°: 9.15 h, HUD `9.1 h`
-- Day 355, 0°: 12.00 h, Tilt Lab `Daylight 12.0 h · No seasons`
+- Day 355, 0°: 12.00 h, Tilt Lab `12.0 h · No tilt-driven seasons`
 - Day 355, 45°: 4.39 h, Tilt Lab `Daylight 4.4 h · Extreme seasons`
 - Day 79, 23.5°: 12.00 h
 
@@ -40,7 +40,7 @@ Observed values:
 
 - The orbit and automatic year are paused. The camera stays on the December solstice geometry at 40°N.
 - `Tilt Lab` starts at 23.5° and shows `TILT LAB · DEC SOLSTICE / Change Earth's tilt. Watch 40°N daylight.` with `TAP LEFT 0° · RIGHT 45°`.
-- Tap left third or left pinch sets 0°. The axis rotates upright, `LabelTilt` reads `0° AXIS TILT`, and the HUD shows `TILT 0° · DEC SOLSTICE / Daylight 12.0 h · No seasons`.
+- Tap left third or left pinch sets 0°. The axis rotates upright, `LabelTilt` reads `0° AXIS TILT`, and the HUD shows `TILT 0° · DEC SOLSTICE / 12.0 h · No tilt-driven seasons`.
 - Tap right third or right pinch sets 45°. The axis leans 45°, `LabelTilt` reads `45° AXIS TILT`, and the HUD shows `TILT 45° · DEC SOLSTICE / Daylight 4.4 h · Extreme seasons`.
 - Tap centre or palm tap resets to 23.5°. Reset is gated until both 0° and 45° have been visited; before that the hint reads `TRY 0° AND 45° FIRST / CENTER RESETS 23.5°`.
 - After both tilts are tried, the hint reads `BOTH TRIED · TAP CENTER 23.5°` and a centre tap completes the lesson: `LESSON COMPLETE · 3/3 / 0° -> 12.0 h · 45° -> 4.4 h · Tilt controls seasons`. The final state stays on screen and no longer advances the orbit.
@@ -70,3 +70,16 @@ Observed values:
 - Built from the official Snap `Base Template` for Spectacles in Lens Studio 5.25.2. The template supplied the camera, lighting, device camera render target and package setup.
 - The OrbitLab Root hierarchy, custom materials, HUD, all `OrbitDirector.ts` logic, the LEAF scenario, the demo cards and the narration were created for this submission.
 - Lens Studio 5.25.2 with the CLAD plugin (`ls-clad` 1.2.1, `lens-studio-devs/ls-extensions` commit `9bb47986dca4a48e541104ba58ab79f13447ffb6`) was used to author and test the scene through MCP. The plugin's LEAF runtime executed `orbit_scene_contract` against Preview. See `devpost/clad-workflow.md` and `devpost/clad-evidence.md` for the exact tool sequence and the boundary between CLAD-run checks and manual verification.
+
+
+## Post-recording visual and contract pass (2026-12-31)
+
+The 74-second video was recorded before this pass. In the saved project now:
+
+- `Earth` and `LandA`–`LandE` are parented to `EarthTilt`, so the continents visibly tilt with the axis instead of only the axis line moving.
+- A 40°N latitude ring of 24 gold dots (`Lat40Dot00`–`Lat40Dot23`) sits around the globe as a child of `EarthTilt`.
+- A 24-dot day/night terminator ring (`TerminatorRing` / `TerminatorDot00`–`TerminatorDot23`) is a child of `EarthAnchor` and is re-aimed at the Sun every frame.
+- `OrbitDirector` exposes deterministic quiz and Tilt Lab test hooks; `OrbitContractScenario` now covers a wrong answer, a duplicate answer during feedback, 3/3 scoring, a direct center tap before both tilts, a duplicate 0° tap, an early reset, completion and a post-completion tap.
+- The 0° copy says `No tilt-driven seasons` instead of `No seasons`.
+
+The updated preview is `Docs/screenshots/preview.png`; the LEAF log and full assertion transcript are in `devpost/clad-evidence.md`.

@@ -4,6 +4,7 @@ export class OrbitDirector extends BaseScriptComponent {
     private earthAnchor!: SceneObject;
     private earthTilt!: SceneObject;
     private moon!: SceneObject;
+    private terminatorRing: SceneObject | null = null;
     private markers: SceneObject[] = [];
     private hudDay!: Text;
     private hudHint!: Text;
@@ -64,6 +65,7 @@ export class OrbitDirector extends BaseScriptComponent {
         this.earthAnchor = this.objects["EarthAnchor"];
         this.earthTilt = this.objects["EarthTilt"];
         this.moon = this.objects["Moon"];
+        this.terminatorRing = this.objects["TerminatorRing"] || null;
 
         const hudDayObj = this.objects["HudDay"];
         if (hudDayObj) {
@@ -200,7 +202,7 @@ export class OrbitDirector extends BaseScriptComponent {
         const options = [
             "A  North Pole tilts toward Sun\nB  Earth is closer to Sun",
             "A  Day and night are equal\nB  Sun is overhead at 40°N",
-            "A  Still 9.1 h in winter\nB  No seasons, about 12 h all year"
+            "A  Still 9.1 h in winter\nB  No tilt: about 12 h all year"
         ];
         this.setSubtitle(prompts[this.quizIndex]);
         this.setHint(options[this.quizIndex]);
@@ -231,7 +233,7 @@ export class OrbitDirector extends BaseScriptComponent {
             ],
             [
                 "CORRECT  ·  " + this.quizScore + "/3\nAt 0° tilt the terminator stays pole to pole",
-                "NOT QUITE  ·  " + this.quizScore + "/3\nNo tilt -> no seasons; about 12 h"
+                "NOT QUITE  ·  " + this.quizScore + "/3\nAt 0° tilt: no tilt-driven seasons"
             ]
         ];
         const pair = messages[this.quizIndex];
@@ -285,7 +287,7 @@ export class OrbitDirector extends BaseScriptComponent {
         this.targetTilt = value;
         const h = OrbitDirector.daylightHours(355, value, this.latitude);
         if (value === 0) {
-            this.setSubtitle("TILT 0°  ·  DEC SOLSTICE\nDaylight 12.0 h  ·  No seasons");
+            this.setSubtitle("TILT 0°  ·  DEC SOLSTICE\n12.0 h  ·  No tilt-driven seasons");
         } else {
             this.setSubtitle("TILT 45°  ·  DEC SOLSTICE\nDaylight 4.4 h  ·  Extreme seasons");
         }
@@ -317,6 +319,62 @@ export class OrbitDirector extends BaseScriptComponent {
 
     public testSelectTilt(value: number): void {
         this.selectTilt(value);
+    }
+
+    public testResetLesson(): void {
+        this.day = 79.0;
+        this.playing = true;
+        this.quizIndex = 0;
+        this.quizScore = 0;
+        this.quizActive = false;
+        this.feedbackActive = false;
+        this.feedbackCorrect = false;
+        this.tiltLab = false;
+        this.complete = false;
+        this.tiltDeg = 23.5;
+        this.targetTilt = 23.5;
+        this.zeroVisited = false;
+        this.fortyFiveVisited = false;
+        this.updateOrbit(0);
+        this.updateLessonText(79);
+        this.refreshHint();
+    }
+
+    public testEnterQuiz(index: number): void {
+        this.quizIndex = index;
+        this.quizActive = true;
+        this.feedbackActive = false;
+        this.feedbackCorrect = false;
+        this.tiltLab = false;
+        this.complete = false;
+        this.playing = false;
+        this.day = this.quizDays[index];
+        this.updateOrbit(0);
+        this.showQuiz();
+        this.refreshHint();
+    }
+
+    public testAnswerQuiz(choice: number): void {
+        this.answerQuiz(choice);
+    }
+
+    public testFinishFeedback(): void {
+        this.finishFeedback();
+    }
+
+    public testState(): any {
+        return {
+            quizIndex: this.quizIndex,
+            quizScore: this.quizScore,
+            quizActive: this.quizActive,
+            feedbackActive: this.feedbackActive,
+            feedbackCorrect: this.feedbackCorrect,
+            tiltLab: this.tiltLab,
+            complete: this.complete,
+            targetTilt: this.targetTilt,
+            zeroVisited: this.zeroVisited,
+            fortyFiveVisited: this.fortyFiveVisited
+        };
     }
 
     private setSubtitle(text: string): void {
@@ -417,6 +475,17 @@ export class OrbitDirector extends BaseScriptComponent {
             this.earthAnchor.getTransform().setLocalPosition(
                 new vec3(R * cx, R * sx * orbitY, R * sx * orbitZ)
             );
+            if (this.terminatorRing) {
+                // Keep the day/night boundary perpendicular to the Earth-Sun line.
+                const len = Math.sqrt(
+                    (R * cx) * (R * cx) + (R * sx * orbitY) * (R * sx * orbitY) + (R * sx * orbitZ) * (R * sx * orbitZ)
+                );
+                const fx = -(R * cx) / len;
+                const fy = -(R * sx * orbitY) / len;
+                const fz = -(R * sx * orbitZ) / len;
+                const up = Math.abs(fy) > 0.95 ? new vec3(1, 0, 0) : new vec3(0, 1, 0);
+                this.terminatorRing.getTransform().setLocalRotation(quat.lookAt(new vec3(fx, fy, fz), up));
+            }
         }
         if (this.moon) {
             const rm = 4.3;
