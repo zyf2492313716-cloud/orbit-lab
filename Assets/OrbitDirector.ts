@@ -38,6 +38,9 @@ export class OrbitDirector extends BaseScriptComponent {
     private tiltHandle: SceneObject | null = null;
     private tiltKnob: SceneObject | null = null;
     private camera: Camera | null = null;
+    private sceneRoot: SceneObject | null = null;
+    private rootStart: vec3 | null = null;
+    private rootShift = 0;
     private touchDraggingTilt = false;
     private pinchDraggingTilt = false;
     private pinchRayOrigin: vec3 | null = null;
@@ -61,7 +64,7 @@ export class OrbitDirector extends BaseScriptComponent {
         else if (dd < 265) lambdaDeg = 90 + (dd - 172) / 93 * 90;
         else if (dd < 355) lambdaDeg = 180 + (dd - 265) / 90 * 90;
         else lambdaDeg = 270 + (dd - 355) / 89 * 90;
-        const declination = tiltDeg * Math.PI / 180 * Math.sin(lambdaDeg * Math.PI / 180);
+        const declination = Math.asin(Math.sin(tiltDeg * Math.PI / 180) * Math.sin(lambdaDeg * Math.PI / 180));
         const lat = latitudeDeg * Math.PI / 180;
         const cosH = Math.max(-1, Math.min(1, -Math.tan(lat) * Math.tan(declination)));
         return 24 * Math.acos(cosH) / Math.PI;
@@ -69,8 +72,10 @@ export class OrbitDirector extends BaseScriptComponent {
 
     onAwake(): void {
         const root = this.sceneObject.getParent();
+        this.sceneRoot = root || null;
         if (root) {
             this.collect(root);
+            this.rootStart = root.getTransform().getLocalPosition();
         }
 
         this.earthAnchor = this.objects["EarthAnchor"];
@@ -266,9 +271,13 @@ export class OrbitDirector extends BaseScriptComponent {
             this.quizActive = true;
             this.feedbackActive = false;
             this.playing = false;
+            // Snap the orbit to the checkpoint so the HUD, equation and question agree
+            // even when a tap/pinch skips across the exact anchor day.
+            this.day = target;
+            this.updateOrbit(0);
             this.showQuiz();
             this.refreshHint();
-            print("OrbitLab quiz " + (this.quizIndex + 1) + " start at day " + Math.round(d));
+            print("OrbitLab quiz " + (this.quizIndex + 1) + " start at day " + Math.round(target));
         }
     }
 
@@ -341,7 +350,7 @@ export class OrbitDirector extends BaseScriptComponent {
         this.fortyFiveVisited = false;
         this.touchDraggingTilt = false;
         this.pinchDraggingTilt = false;
-        this.setSubtitle("TILT LAB  ·  DEC SOLSTICE\nDrag the knob or pinch the track.");
+        this.setSubtitle("TILT LAB  ·  DEC SOLSTICE\nBright = day side · dim = night side");
         this.setHint("DRAG THE KNOB  ·  PINCH TO TILT");
         if (this.tiltHandle) this.tiltHandle.enabled = true;
         this.updateOrbit(0);
@@ -479,7 +488,7 @@ export class OrbitDirector extends BaseScriptComponent {
         this.complete = true;
         this.playing = false;
         this.targetTilt = 23.5;
-        this.setSubtitle("LESSON COMPLETE  ·  " + this.quizScore + "/3\n0° -> 12.0 h  ·  45° -> 4.4 h  ·  Tilt controls seasons");
+        this.setSubtitle("LESSON COMPLETE  ·  " + this.quizScore + "/3\n0° -> 12.0 h  ·  45° -> 4.4 h\n40°S in Dec -> 14.9 h · seasons flip");
         this.setHint("TILT CONTROLS SEASONS");
         if (this.tiltHandle) this.tiltHandle.enabled = false;
         this.touchDraggingTilt = false;
@@ -564,7 +573,7 @@ export class OrbitDirector extends BaseScriptComponent {
             const xr = local.x * ca - local.y * sa;
             const yr = local.x * sa + local.y * ca;
             const day = xr * tx + yr * ty + local.z * tz > 0;
-            const s = day ? 0.13 : 0.0001;
+            const s = day ? 0.19 : 0.055;
             this.latDots[i].getTransform().setLocalScale(new vec3(s, s, s));
             if (day) visible++;
         }
@@ -693,7 +702,7 @@ export class OrbitDirector extends BaseScriptComponent {
 
     private updateLessonText(d: number): void {
         if (this.complete) {
-            this.setSubtitle("LESSON COMPLETE  ·  " + this.quizScore + "/3\n0° -> 12.0 h  ·  45° -> 4.4 h  ·  Tilt controls seasons");
+            this.setSubtitle("LESSON COMPLETE  ·  " + this.quizScore + "/3\n0° -> 12.0 h  ·  45° -> 4.4 h\n40°S in Dec -> 14.9 h · seasons flip");
             return;
         }
         let txt = "";
@@ -756,6 +765,13 @@ export class OrbitDirector extends BaseScriptComponent {
         const orbitY = 0.407;
         const orbitZ = 0.914;
 
+        const rootTarget = (this.tiltLab || this.complete) ? -3.5 : 0.0;
+        this.rootShift += (rootTarget - this.rootShift) * (dt <= 0 ? 1 : Math.min(1, dt * 4));
+        if (this.sceneRoot && this.rootStart) {
+            this.sceneRoot.getTransform().setLocalPosition(
+                new vec3(this.rootStart.x + this.rootShift, this.rootStart.y, this.rootStart.z)
+            );
+        }
         if (this.earthAnchor) {
             this.earthAnchor.getTransform().setLocalPosition(
                 new vec3(R * cx, R * sx * orbitY, R * sx * orbitZ)

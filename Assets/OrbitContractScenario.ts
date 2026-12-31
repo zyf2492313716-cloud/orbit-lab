@@ -38,11 +38,13 @@ export class OrbitSceneContractScenario extends Scenario {
         const december = OrbitDirector.daylightHours(355, 23.5, 40)
         const flat = OrbitDirector.daylightHours(355, 0, 40)
         const steep = OrbitDirector.daylightHours(355, 45, 40)
+        const southDecember = OrbitDirector.daylightHours(355, 23.5, -40)
         expect(Math.abs(june - 14.85) < 0.1, `june daylight ${june}`).toBeTruthy()
         expect(Math.abs(equinox - 12.0) < 0.1, `equinox daylight ${equinox}`).toBeTruthy()
         expect(Math.abs(december - 9.15) < 0.1, `december daylight ${december}`).toBeTruthy()
         expect(Math.abs(flat - 12.0) < 0.1, `0-degree daylight ${flat}`).toBeTruthy()
         expect(Math.abs(steep - 4.4) < 0.1, `45-degree daylight ${steep}`).toBeTruthy()
+        expect(Math.abs(southDecember - 14.85) < 0.1, `south 40-degree December daylight ${southDecember}`).toBeTruthy()
 
         const directorObj = findSceneObjectByName("OrbitDirector")
         expect(directorObj, "missing OrbitDirector object").toBeTruthy()

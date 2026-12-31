@@ -2,7 +2,7 @@
 
 **Orbit Lab** is a Snap Spectacles Lens for the **Learn AR with SPECS** hackathon. It puts a Sun-centred model of Earth's tilted orbit into the room, computes daylight at 40°N from the geometry of that tilt, and turns the reason for the seasons into a short lesson you can inspect in Lens Studio Preview.
 
-Watch the 74-second demo: https://youtu.be/Bq-W88CAj4M
+Watch the 74-second orbit and quiz demo (recorded before Tilt Lab; current Tilt Lab captures are below): https://youtu.be/Bq-W88CAj4M
 
 Devpost submission: https://devpost.com/software/orbit-lab-m7z6qj
 
@@ -30,20 +30,20 @@ Devpost submission: https://devpost.com/software/orbit-lab-m7z6qj
 After the third answer, the orbit stops at day 355 and the Tilt Lab opens on the December solstice.
 
 - A visible tilt knob appears on a tick-marked track beside Earth. Drag the knob left or right, or pinch and move your hand along the track; the knob follows continuously and magnetically snaps at 0°, 23.5° and 45°.
-- The axis, Earth, label, daylight number and the 24 dots around the 40°N latitude ring update as the tilt changes. Dots on the daylight side stay visible and dots on the night side collapse, giving `12 / 9 / 4` visible ring dots at `0° / 23.5° / 45°`, matching the daylight fraction.
+- The axis, Earth, label and daylight number update as the tilt changes. The 24 dots around the 40°N latitude ring split into bright day-side dots and smaller, dim night-side dots that stay visible for inspection, with `12 / 9 / 4` bright dots at `0° / 23.5° / 45°`, matching the daylight fraction.
 - 0° tilt shows `12.0 h` and `No tilt-driven seasons`.
 - 45° tilt shows `Daylight 4.4 h` and `Extreme seasons`.
-- Reset to 23.5° is gated: the user must try both 0° and 45° first. Once both are tried, dragging the knob to the centre snaps to 23.5° and releasing within 2.6° completes the lesson (`CENTER 23.5° · RELEASE TO FINISH`). Completion shows `LESSON COMPLETE · 3/3` with `0° -> 12.0 h · 45° -> 4.4 h · Tilt controls seasons`.
+- Reset to 23.5° is gated: the user must try both 0° and 45° first. Once both are tried, dragging the knob to the centre snaps to 23.5° and releasing within 2.6° completes the lesson (`CENTER 23.5° · RELEASE TO FINISH`). Completion shows `LESSON COMPLETE · 3/3` with `0° -> 12.0 h · 45° -> 4.4 h`, plus the hemisphere transfer line `40°S in Dec -> 14.9 h · seasons flip`.
 
 ### Daylight model
 
 `OrbitDirector.daylightHours(day, tiltDeg, latitudeDeg = 40)` maps the day through the four astronomical anchors to a piecewise solar longitude, then computes:
 
-- solar declination `δ = tiltDeg · sin(λ)`
+- solar declination `δ = asin(sin(tiltDeg) · sin(λ))`
 - hour angle `cos H = clamp(−tan φ · tan δ, −1, 1)`
 - daylight `24 · acos(cos H) / π`
 
-This gives 14.9 h at day 172, 12.0 h at days 265 and 79, and 9.1 h at day 355 with the 23.5° tilt. In the Tilt Lab at day 355 it gives 12.0 h at 0° and 4.4 h at 45°, which is the comparison the lesson asks the user to make.
+This gives 14.9 h at day 172, 12.0 h at days 265 and 79, and 9.1 h at day 355 with the 23.5° tilt. In the Tilt Lab at day 355 it gives 12.0 h at 0° and 4.4 h at 45°, which is the comparison the lesson asks the user to make. The same model transfers to the southern hemisphere: at 40°S on day 355 it gives 14.85 h, and the LEAF contract asserts that value alongside the 40°N cases.
 
 ## Controls
 
@@ -84,15 +84,15 @@ Assets/
   OrbitScenarioIndex.ts     LEAF scenario registry
   Materials/Orbit*.mat      Custom Unlit materials
 devpost/                    Learn AR skill-pack planning and build notes
-Docs/screenshots/           Preview captures and CLAD evidence
+Docs/screenshots/           Preview captures: day-part orbits, Tilt Lab 0/23.5/45°, completion and CLAD evidence
 Packages/                   Packages referenced by the project
 ```
 
 ## Verification
 
-- Lens Studio 5.25.2 reports `TypeScript compilation succeeded`.
+- Lens Studio 5.25.2 reports `TypeScript compilation succeeded` after the exact-declination, framing and bright/dim ring update.
 - CLAD LEAF scenario `orbit_scene_contract` ran against `Preview 1` at 16:24 local and returned `{"status":"succeeded","target":"preview"}`. The runtime log printed `OrbitContractScenario PASSED: 14 scene objects, daylight 14.9/12.0/9.1 at 23.5 deg, daylight arc dots 12/9/4, quiz wrong/duplicate blocked, quiz 3/3 score 3, visible knob touch drag and pinch ray 0->45->center completed, tilt gating blocks direct 23.5 and early reset, tilt lab 0 deg=12.0 h, 45 deg=4.4 h, reset 23.5 deg completed, post-completion tap ignored`.
-- Preview screenshots in `Docs/screenshots/` show the Tilt Lab start at 23.5° (`9.1 h`), 0° (`12.0 h`), 45° (`4.4 h`) and the gated centre completion (`LESSON COMPLETE · 3/3`).
+- Preview screenshots in `Docs/screenshots/` show the Tilt Lab start at 23.5° (`9.1 h`), 0° (`12.0 h`), 45° (`4.4 h`) and the gated centre completion (`LESSON COMPLETE · 3/3` with the 40°S transfer line). The Tilt Lab re-centres the scene so Earth, the full 0°–45° track and the 45° label stay inside the frame, while bright and dim dots expose the day/night side split.
 - The MCP-driven Preview run recorded `quiz 1 answer 0 correct score 1`, `quiz 2 answer 0 correct score 2`, `quiz 3 answer 1 correct score 3`, `tilt lab start at day 355` and `lesson complete score 3 tiltLab 0=12.0 45=4.4 23.5=9.1`.
 - Gesture handlers are type-checked and wired, but real Spectacles hand-tracked gestures remain unverified because no device was available.
 
