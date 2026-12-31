@@ -33,7 +33,7 @@ After the third answer, the orbit stops at day 355 and the Tilt Lab opens on the
 - The axis, Earth, label and daylight number update as the tilt changes. The 24 dots around the 40°N latitude ring split into bright day-side dots and smaller, dim night-side dots that stay visible for inspection, with `12 / 9 / 4` bright dots at `0° / 23.5° / 45°`, matching the daylight fraction.
 - 0° tilt shows `12.0 h` and `No tilt-driven seasons`.
 - 45° tilt shows `Daylight 4.4 h` and `Extreme seasons`.
-- Reset to 23.5° is gated: the user must try both 0° and 45° first. Once both are tried, dragging the knob to the centre snaps to 23.5° and releasing within 2.6° completes the lesson (`CENTER 23.5° · RELEASE TO FINISH`). Completion shows `LESSON COMPLETE · 3/3` with `0° -> 12.0 h · 45° -> 4.4 h`, plus the hemisphere transfer line `40°S in Dec -> 14.9 h · seasons flip`.
+- Reset to 23.5° is gated: the user must try both 0° and 45° first. Once both are tried, dragging the knob to the centre snaps to 23.5° and releasing within 2.6° completes the lesson (`CENTER 23.5° · RELEASE TO FINISH`). Releasing at 23.5° opens a scored hemisphere transfer question at the same December solstice: `TRANSFER · STILL DECEMBER · 40°S` / `What daylight at 40°S?` with `TAP LEFT = A · RIGHT = B` and choices `A 9.1 h · B 14.9 h`. The first attempt is recorded; completing shows `LESSON COMPLETE · 3/3` with `0° -> 12.0 h · 45° -> 4.4 h` and `40°S in Dec -> 14.9 h · first try OK` (or `first try missed · answer 14.9 h`).
 
 ### Daylight model
 
@@ -51,8 +51,8 @@ This gives 14.9 h at day 172, 12.0 h at days 265 and 79, and 9.1 h at day 355 wi
 | --- | --- |
 | Drag the visible knob with mouse/touch | Tilt Lab: scrub tilt continuously between 0° and 45°; release at an endpoint or near centre to snap |
 | Pinch and move along the tilt track | Normal play: advance one month. Quiz: left hand = A, right hand = B. Feedback: continue. Tilt Lab: grab the knob and move it along the track |
-| Tap / mouse click in Preview | Normal play: advance one month. Quiz: left half = A, right half = B. Feedback: continue. Tilt Lab: ignored (the knob owns the tilt) |
-| Palm tap, left or right hand | Normal play: pause or resume the year. Quiz: ignored while a quiz is open. Feedback: continue. Tilt Lab: reset to 23.5° (completes once both 0° and 45° were tried) |
+| Tap / mouse click in Preview | Normal play: advance one month. Quiz: left half = A, right half = B. Feedback: continue. Tilt Lab: ignored (the knob owns the tilt). Transfer: left = A, right = B |
+| Palm tap, left or right hand | Normal play: pause or resume the year. Quiz: ignored while a quiz is open. Feedback: continue. Tilt Lab: reset to 23.5° (opens the transfer question once both 0° and 45° were tried). Transfer: ignored |
 
 Hardware hand-tracking gestures are wired through `GestureModule` but were not tested on physical Spectacles. The Preview run was driven through Lens Studio MCP gesture injection plus the same `TouchStart`/`TouchMove`/`TouchEnd` handlers used by the knob; the LEAF scenario also exercises the knob projection, drag and pinch ray contracts directly.
 
@@ -91,9 +91,9 @@ Packages/                   Packages referenced by the project
 ## Verification
 
 - Lens Studio 5.25.2 reports `TypeScript compilation succeeded` after the exact-declination, framing and bright/dim ring update.
-- CLAD LEAF scenario `orbit_scene_contract` ran against `Preview 1` at 16:24 local and returned `{"status":"succeeded","target":"preview"}`. The runtime log printed `OrbitContractScenario PASSED: 14 scene objects, daylight 14.9/12.0/9.1 at 23.5 deg, daylight arc dots 12/9/4, quiz wrong/duplicate blocked, quiz 3/3 score 3, visible knob touch drag and pinch ray 0->45->center completed, tilt gating blocks direct 23.5 and early reset, tilt lab 0 deg=12.0 h, 45 deg=4.4 h, reset 23.5 deg completed, post-completion tap ignored`.
-- Preview screenshots in `Docs/screenshots/` show the Tilt Lab start at 23.5° (`9.1 h`), 0° (`12.0 h`), 45° (`4.4 h`) and the gated centre completion (`LESSON COMPLETE · 3/3` with the 40°S transfer line). The Tilt Lab re-centres the scene so Earth, the full 0°–45° track and the 45° label stay inside the frame, while bright and dim dots expose the day/night side split.
-- The MCP-driven Preview run recorded `quiz 1 answer 0 correct score 1`, `quiz 2 answer 0 correct score 2`, `quiz 3 answer 1 correct score 3`, `tilt lab start at day 355` and `lesson complete score 3 tiltLab 0=12.0 45=4.4 23.5=9.1`.
+- CLAD LEAF scenario `orbit_scene_contract` ran against `Preview 1` at 17:20 local and returned `{"status":"succeeded","target":"preview"}`. The runtime log printed `OrbitContractScenario PASSED: 14 scene objects, daylight 14.9/12.0/9.1 at 23.5 deg, daylight arc dots 12/9/4, quiz wrong/duplicate blocked, quiz 3/3 score 3, visible knob touch drag and pinch ray 0->45->center completed, tilt gating blocks direct 23.5 and early reset, tilt lab 0 deg=12.0 h, 45 deg=4.4 h, reset 23.5 opens 40S transfer question, wrong first try recorded, correct transfer completes with 3/3 and first try OK, post-completion input ignored`.
+- Preview screenshots in `Docs/screenshots/` show the Tilt Lab start at 23.5° (`9.1 h`), 0° (`12.0 h`), 45° (`4.4 h`), the 40°S transfer question (`tilt-lab-transfer.png`) and the first-try completion (`lesson-complete.png`). The Tilt Lab re-centres the scene so Earth, the full 0°–45° track and the 45° label stay inside the frame, while bright and dim dots expose the day/night side split.
+- The MCP-driven Preview run recorded `quiz 1 answer 0 correct score 1`, `quiz 2 answer 0 correct score 2`, `quiz 3 answer 1 correct score 3`, `tilt lab start at day 355` `transfer quiz start · 40S December`, `transfer answer 1 correct · lesson complete score 3 · 40S Dec 14.9 h · tiltLab 0=12.0 45=4.4 23.5=9.1`.
 - Gesture handlers are type-checked and wired, but real Spectacles hand-tracked gestures remain unverified because no device was available.
 
 ## Third-party and template credits

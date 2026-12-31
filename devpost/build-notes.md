@@ -56,8 +56,8 @@ Observed values:
 
 - TypeScript compilation: succeeded (Lens Studio TypeScript Status panel, Lens Studio 5.25.2).
 - CLAD LEAF scenario `orbit_scene_contract` returned `{"scenarioId":"orbit_scene_contract","status":"succeeded","target":"preview"}`.
-- LEAF runtime log printed `OrbitContractScenario PASSED: 14 scene objects, daylight 14.9/12.0/9.1 at 23.5 deg, tilt lab 0 deg=12.0 h, 45 deg=4.4 h, reset 23.5 deg completed`.
-- Preview 1 recorded end-to-end through MCP gesture injection. The Logger recorded `quiz 1 answer 0 correct score 1`, `quiz 2 answer 0 correct score 2`, `quiz 3 answer 1 correct score 3`, `tilt lab start at day 355`, `tilt 0 daylight 12.0h`, `tilt 45 daylight 4.4h` and `lesson complete score 3 tiltLab 0=12.0 45=4.4 23.5=9.1`.
+- LEAF runtime log printed `OrbitContractScenario PASSED: 14 scene objects, daylight 14.9/12.0/9.1 at 23.5 deg, daylight arc dots 12/9/4, quiz wrong/duplicate blocked, quiz 3/3 score 3, visible knob touch drag and pinch ray 0->45->center completed, tilt gating blocks direct 23.5 and early reset, tilt lab 0 deg=12.0 h, 45 deg=4.4 h, reset 23.5 opens 40S transfer question, wrong first try recorded, correct transfer completes with 3/3 and first try OK, post-completion input ignored`.
+- Preview 1 recorded end-to-end through MCP gesture injection. The Logger recorded `quiz 1 answer 0 correct score 1`, `quiz 2 answer 0 correct score 2`, `quiz 3 answer 1 correct score 3`, `tilt lab start at day 355`, `tilt lab start at day 355`, `transfer quiz start · 40S December` and `transfer answer 1 correct · lesson complete score 3 · 40S Dec 14.9 h · tiltLab 0=12.0 45=4.4 23.5=9.1`.
 - Raw Preview capture was 68 seconds; the edited demo is 74 seconds including intro and outro cards.
 - HUD values observed in the recording: DAY 079 MAR EQUINOX 12.0 h -> DAY 172 JUN SOLSTICE 14.9 h -> DAY 265 SEP EQUINOX 12.0 h -> DAY 355 DEC SOLSTICE 9.1 h.
 - One complete orbit observed in 36-39 seconds at speed 10 days per second.

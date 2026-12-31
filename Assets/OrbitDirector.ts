@@ -30,6 +30,8 @@ export class OrbitDirector extends BaseScriptComponent {
 
     // Tilt lab state: after Q3 learners compare 0°, 23.5° and 45° at the December solstice.
     private tiltLab = false;
+    private transferActive = false;
+    private transferFirstCorrect: boolean | null = null;
     private complete = false;
     private tiltDeg = 23.5;
     private targetTilt = 23.5;
@@ -173,6 +175,10 @@ export class OrbitDirector extends BaseScriptComponent {
                     this.finishFeedback();
                     return;
                 }
+                if (this.transferActive) {
+                    this.answerTransfer(pos.x < 0.5 ? 0 : 1);
+                    return;
+                }
                 if (this.quizActive) {
                     this.answerQuiz(pos.x < 0.5 ? 0 : 1);
                     return;
@@ -214,18 +220,21 @@ export class OrbitDirector extends BaseScriptComponent {
             const hand = gm.HandType || { Left: 0, Right: 1 };
             const onLeftPinch = (): void => {
                 if (this.feedbackActive) { this.finishFeedback(); return; }
+                if (this.transferActive) { this.answerTransfer(0); return; }
                 if (this.quizActive) { this.answerQuiz(0); return; }
                 if (this.tiltLab) { this.beginPinchTilt(); return; }
                 this.advanceMonth();
             };
             const onRightPinch = (): void => {
                 if (this.feedbackActive) { this.finishFeedback(); return; }
+                if (this.transferActive) { this.answerTransfer(1); return; }
                 if (this.quizActive) { this.answerQuiz(1); return; }
                 if (this.tiltLab) { this.beginPinchTilt(); return; }
                 this.advanceMonth();
             };
             const onPalm = (): void => {
                 if (this.feedbackActive) { this.finishFeedback(); return; }
+                if (this.transferActive) { return; }
                 if (this.quizActive) { return; }
                 if (this.tiltLab) { this.selectTilt(23.5); return; }
                 this.togglePlay();
@@ -253,13 +262,13 @@ export class OrbitDirector extends BaseScriptComponent {
     }
 
     private advanceMonth(): void {
-        if (this.tiltLab || this.complete) return;
+        if (this.tiltLab || this.complete || this.transferActive) return;
         this.day += 30.44;
         this.updateOrbit(0);
     }
 
     private togglePlay(): void {
-        if (this.tiltLab || this.complete) return;
+        if (this.tiltLab || this.complete || this.transferActive) return;
         this.playing = !this.playing;
         this.refreshHint();
     }
@@ -342,6 +351,8 @@ export class OrbitDirector extends BaseScriptComponent {
 
     private startTiltLab(): void {
         this.tiltLab = true;
+        this.transferActive = false;
+        this.transferFirstCorrect = null;
         this.complete = false;
         this.playing = false;
         this.day = 355;
@@ -485,16 +496,39 @@ export class OrbitDirector extends BaseScriptComponent {
 
     private completeTiltLab(): void {
         this.tiltLab = false;
-        this.complete = true;
+        this.complete = false;
+        this.transferActive = true;
+        this.transferFirstCorrect = null;
         this.playing = false;
         this.targetTilt = 23.5;
-        this.setSubtitle("LESSON COMPLETE  ·  " + this.quizScore + "/3\n0° -> 12.0 h  ·  45° -> 4.4 h\n40°S in Dec -> 14.9 h · seasons flip");
-        this.setHint("TILT CONTROLS SEASONS");
+        this.day = 355;
         if (this.tiltHandle) this.tiltHandle.enabled = false;
         this.touchDraggingTilt = false;
         this.pinchDraggingTilt = false;
-        print("OrbitLab lesson complete score " + this.quizScore
-            + " tiltLab 0=12.0 45=4.4 23.5=" + OrbitDirector.daylightHours(355, 23.5).toFixed(1));
+        this.updateOrbit(0);
+        this.setSubtitle("TRANSFER  ·  STILL DECEMBER  ·  40°S\nWhat daylight at 40°S?\nTAP LEFT = A  ·  RIGHT = B");
+        this.setHint("A  9.1 h    ·    B  14.9 h");
+        print("OrbitLab transfer quiz start · 40S December");
+    }
+
+    private answerTransfer(choice: number): void {
+        if (!this.transferActive) return;
+        this.transferActive = false;
+        this.transferFirstCorrect = choice === 1;
+        this.complete = true;
+        this.playing = false;
+        this.targetTilt = 23.5;
+        this.setSubtitle(this.completionText());
+        this.setHint("TILT CONTROLS SEASONS");
+        print("OrbitLab transfer answer " + choice
+            + (this.transferFirstCorrect ? " correct" : " wrong")
+            + " · lesson complete score " + this.quizScore
+            + " · 40S Dec 14.9 h · tiltLab 0=12.0 45=4.4 23.5=" + OrbitDirector.daylightHours(355, 23.5).toFixed(1));
+    }
+
+    private completionText(): string {
+        const mark = this.transferFirstCorrect === true ? "first try OK" : "first try missed · answer 14.9 h";
+        return "LESSON COMPLETE  ·  " + this.quizScore + "/3\n0° -> 12.0 h  ·  45° -> 4.4 h\n40°S in Dec -> 14.9 h · " + mark;
     }
 
     // Public hooks used by the CLAD/LEAF contract scenario to test the tilt experiment.
@@ -515,6 +549,8 @@ export class OrbitDirector extends BaseScriptComponent {
         this.feedbackActive = false;
         this.feedbackCorrect = false;
         this.tiltLab = false;
+        this.transferActive = false;
+        this.transferFirstCorrect = null;
         this.complete = false;
         this.tiltDeg = 23.5;
         this.targetTilt = 23.5;
@@ -534,6 +570,8 @@ export class OrbitDirector extends BaseScriptComponent {
         this.feedbackActive = false;
         this.feedbackCorrect = false;
         this.tiltLab = false;
+        this.transferActive = false;
+        this.transferFirstCorrect = null;
         this.complete = false;
         this.playing = false;
         this.day = this.quizDays[index];
@@ -544,6 +582,10 @@ export class OrbitDirector extends BaseScriptComponent {
 
     public testAnswerQuiz(choice: number): void {
         this.answerQuiz(choice);
+    }
+
+    public testAnswerTransfer(choice: number): void {
+        this.answerTransfer(choice);
     }
 
     public testFinishFeedback(): void {
@@ -602,6 +644,8 @@ export class OrbitDirector extends BaseScriptComponent {
             feedbackActive: this.feedbackActive,
             feedbackCorrect: this.feedbackCorrect,
             tiltLab: this.tiltLab,
+            transferActive: this.transferActive,
+            transferFirstCorrect: this.transferFirstCorrect,
             complete: this.complete,
             targetTilt: this.targetTilt,
             zeroVisited: this.zeroVisited,
@@ -676,6 +720,10 @@ export class OrbitDirector extends BaseScriptComponent {
     }
 
     private refreshHint(): void {
+        if (this.transferActive) {
+            this.setHint("A  9.1 h    ·    B  14.9 h");
+            return;
+        }
         if (this.quizActive) {
             this.showQuiz();
             return;
@@ -701,8 +749,9 @@ export class OrbitDirector extends BaseScriptComponent {
     }
 
     private updateLessonText(d: number): void {
+        if (this.transferActive) return;
         if (this.complete) {
-            this.setSubtitle("LESSON COMPLETE  ·  " + this.quizScore + "/3\n0° -> 12.0 h  ·  45° -> 4.4 h\n40°S in Dec -> 14.9 h · seasons flip");
+            this.setSubtitle(this.completionText());
             return;
         }
         let txt = "";

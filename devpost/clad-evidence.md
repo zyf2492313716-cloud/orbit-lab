@@ -120,7 +120,8 @@ The raw capture was 68 seconds. The final video is 74 seconds after adding a 4.6
 - 3 quiz questions score 3/3 on A, A, B; a wrong answer scores 0 and a duplicate tap during feedback is ignored.
 - Entering the Tilt Lab sets day 355, pauses the orbit and shows the Tilt Lab subtitle and hint.
 - Selecting 0° shows `12.0 h` and `No tilt-driven seasons`; selecting 45° shows `4.4 h` and `Extreme seasons`.
-- A direct tap on center 23.5° does not complete; a duplicate 0° tap does not change state; reset to 23.5° before trying both tilts is blocked; after trying both, reset completes with `3/3` and both values in the subtitle; a tap after completion is ignored.
+- A direct tap on center 23.5° does not complete; a duplicate 0° tap does not change state; reset to 23.5° before trying both tilts is blocked; after trying both, releasing at 23.5° opens the 40°S transfer question instead of completing immediately.
+- The 40°S transfer question accepts a wrong first answer, records `first try missed`, then the correct answer completes the lesson with `3/3`, `12.0 h`, `4.4 h`, `14.9 h` and `first try OK`; input after completion is ignored.
 
 ## Visual scene pass (2026-12-31)
 
@@ -135,7 +136,29 @@ The raw capture was 68 seconds. The final video is 74 seconds after adding a 4.6
 2. Open `Assets/Scene.scene`; confirm `LeafIndex` appears in the Scene Hierarchy.
 3. Open `Preview 1`, let it compile and press Refresh.
 4. Open the LEAF panel (or call `open_leaf_panel`), select `orbit_scene_contract` and run it. Expected tool response: `{"scenarioId":"orbit_scene_contract","status":"succeeded","target":"preview"}`.
-5. Search the Lens Studio log for `OrbitContractScenario PASSED: 14 scene objects, daylight 14.9/12.0/9.1 at 23.5 deg, quiz wrong/duplicate blocked, quiz 3/3 score 3, tilt gating blocks direct 23.5 and early reset, tilt lab 0 deg=12.0 h, 45 deg=4.4 h, reset 23.5 deg completed, post-completion tap ignored`.
+5. Search the Lens Studio log for `OrbitContractScenario PASSED: 14 scene objects, daylight 14.9/12.0/9.1 at 23.5 deg, daylight arc dots 12/9/4, quiz wrong/duplicate blocked, quiz 3/3 score 3, visible knob touch drag and pinch ray 0->45->center completed, tilt gating blocks direct 23.5 and early reset, tilt lab 0 deg=12.0 h, 45 deg=4.4 h, reset 23.5 opens 40S transfer question, wrong first try recorded, correct transfer completes with 3/3 and first try OK, post-completion input ignored`.
+
+
+## 40°S transfer update (2026-12-31 17:20–17:35 local)
+
+The Tilt Lab now ends with a scored transfer question before the completion screen. The updated LEAF run at 17:20:58 returned `status: succeeded` and printed:
+
+```
+[Assets/OrbitDirector.ts:511] OrbitLab transfer quiz start · 40S December
+[Assets/OrbitDirector.ts:523] OrbitLab transfer answer 1 correct · lesson complete score 0 · 40S Dec 14.9 h · tiltLab 0=12.0 45=4.4 23.5=9.1
+[Assets/OrbitDirector.ts:511] OrbitLab transfer quiz start · 40S December
+[Assets/OrbitDirector.ts:523] OrbitLab transfer answer 1 correct · lesson complete score 3 · 40S Dec 14.9 h · tiltLab 0=12.0 45=4.4 23.5=9.1
+[Assets/OrbitContractScenario.ts:242] OrbitContractScenario PASSED: 14 scene objects, daylight 14.9/12.0/9.1 at 23.5 deg, daylight arc dots 12/9/4, quiz wrong/duplicate blocked, quiz 3/3 score 3, visible knob touch drag and pinch ray 0->45->center completed, tilt gating blocks direct 23.5 and early reset, tilt lab 0 deg=12.0 h, 45 deg=4.4 h, reset 23.5 opens 40S transfer question, wrong first try recorded, correct transfer completes with 3/3 and first try OK, post-completion input ignored
+```
+
+The first transfer line is the negative-path probe: answering `9.1 h` first is recorded as a miss and the completion screen teaches `14.9 h`. A fresh Preview run at 17:35 drove the three quizzes, both tilt endpoints and the centre snap through MCP gesture injection, then answered the transfer question:
+
+```
+[Assets/OrbitDirector.ts:511] OrbitLab transfer quiz start · 40S December
+[Assets/OrbitDirector.ts:523] OrbitLab transfer answer 1 correct · lesson complete score 3 · 40S Dec 14.9 h · tiltLab 0=12.0 45=4.4 23.5=9.1
+```
+
+Raw log lines: `/Users/zyfz/Library/Preferences/Snap/Lens Studio/logs/LensStudioLog-2026-12-31-01-49-32-820-07cc0.txt` lines 10351–10363 and 11203–11212. The matching captures are `Docs/screenshots/tilt-lab-transfer.png` and `Docs/screenshots/lesson-complete.png`.
 
 ## Limits
 

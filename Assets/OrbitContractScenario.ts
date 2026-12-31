@@ -121,11 +121,20 @@ export class OrbitSceneContractScenario extends Scenario {
         expect(state.targetTilt >= 43.0, "pinch right did not reach high tilt: " + state.targetTilt).toBeTruthy()
         director.testPinchTowardWorld(mid)
         director.testEndPinch()
-        await waitUntil(() => director.testState().complete === true, 3000,
-            () => "drag/pinch back to center did not complete tilt lab")
+        await waitUntil(() => director.testState().transferActive === true, 3000,
+            () => "drag/pinch back to center did not open transfer question")
         state = director.testState()
         expect(state.handleVisible === false && state.tiltLab === false,
-            "handle stayed visible after completion").toBeTruthy()
+            "handle stayed visible after tilt lab").toBeTruthy()
+        expect(textOf("HudSubtitle").indexOf("TRANSFER") >= 0 && textOf("HudSubtitle").indexOf("40°S") >= 0,
+            "transfer question missing after tilt lab").toBeTruthy()
+        // Transfer negative path: wrong first attempt is recorded and completion teaches the answer.
+        director.testAnswerTransfer(0)
+        state = director.testState()
+        expect(state.transferActive === false && state.complete === true && state.transferFirstCorrect === false,
+            "wrong transfer answer state wrong").toBeTruthy()
+        expect(textOf("HudSubtitle").indexOf("first try missed") >= 0 && textOf("HudSubtitle").indexOf("14.9 h") >= 0,
+            "wrong transfer feedback missing answer or miss marker").toBeTruthy()
 
         // Magnet check: releasing within the center snap band completes without pixel-perfect dragging.
         director.testResetLesson()
@@ -137,8 +146,13 @@ export class OrbitSceneContractScenario extends Scenario {
         expect(Math.abs(state.targetTilt - 23.5) < 0.01,
             "center magnet did not snap 24.6 to 23.5: " + state.targetTilt).toBeTruthy()
         director.testEndTiltDrag()
-        await waitUntil(() => director.testState().complete === true, 3000,
-            () => "center magnet release did not complete tilt lab")
+        await waitUntil(() => director.testState().transferActive === true, 3000,
+            () => "center magnet release did not open transfer question")
+        expect(textOf("HudSubtitle").indexOf("TRANSFER") >= 0, "magnet path skipped transfer question").toBeTruthy()
+        director.testAnswerTransfer(1)
+        state = director.testState()
+        expect(state.complete === true && state.transferFirstCorrect === true,
+            "correct transfer answer did not complete lesson").toBeTruthy()
 
         // Negative path 2: quiz wrong answer earns 0, and a duplicate tap during feedback is ignored.
         director.testResetLesson()
@@ -201,21 +215,34 @@ export class OrbitSceneContractScenario extends Scenario {
         expect(state.zeroVisited === true && state.fortyFiveVisited === true && state.complete === false,
             "45-degree state wrong before reset").toBeTruthy()
         director.testSelectTilt(23.5)
-        await waitUntil(() => textOf("HudSubtitle").indexOf("LESSON COMPLETE") >= 0, 3000,
-            () => "tilt lab did not complete after reset")
+        await waitUntil(() => textOf("HudSubtitle").indexOf("TRANSFER") >= 0, 3000,
+            () => "tilt lab reset did not open transfer question")
         state = director.testState()
-        expect(state.complete === true && state.tiltLab === false, "completion state wrong").toBeTruthy()
+        expect(state.transferActive === true && state.tiltLab === false && state.complete === false,
+            "transfer question state wrong").toBeTruthy()
+        expect(textOf("HudSubtitle").indexOf("40°S") >= 0 && textOf("HudHint").indexOf("14.9 h") >= 0,
+            "transfer prompt or choices missing").toBeTruthy()
+        director.testAnswerTransfer(1)
+        await waitUntil(() => textOf("HudSubtitle").indexOf("LESSON COMPLETE") >= 0, 3000,
+            () => "transfer answer did not complete lesson")
+        state = director.testState()
+        expect(state.complete === true && state.transferActive === false && state.transferFirstCorrect === true,
+            "completion state wrong").toBeTruthy()
         expect(textOf("HudSubtitle").indexOf("3/3") >= 0, "completion missing quiz score").toBeTruthy()
         expect(textOf("HudSubtitle").indexOf("12.0 h") >= 0 && textOf("HudSubtitle").indexOf("4.4 h") >= 0,
             "completion summary missing tilt comparison").toBeTruthy()
+        expect(textOf("HudSubtitle").indexOf("first try OK") >= 0 && textOf("HudSubtitle").indexOf("14.9 h") >= 0,
+            "completion missing transfer first-try result").toBeTruthy()
         director.testSelectTilt(0)
+        director.testAnswerTransfer(0)
         state = director.testState()
-        expect(state.complete === true && state.targetTilt === 23.5,
-            "tap after completion changed the lesson").toBeTruthy()
+        expect(state.complete === true && state.targetTilt === 23.5 && state.transferFirstCorrect === true,
+            "input after completion changed the lesson").toBeTruthy()
 
         print("OrbitContractScenario PASSED: 14 scene objects, daylight 14.9/12.0/9.1 at 23.5 deg, daylight arc dots " + dots0 + "/" + dots235 + "/" + dots45 + ", "
             + "quiz wrong/duplicate blocked, quiz 3/3 score 3, visible knob touch drag and pinch ray 0->45->center completed, "
             + "tilt gating blocks direct 23.5 and early reset, tilt lab 0 deg=12.0 h, 45 deg=4.4 h, "
-            + "reset 23.5 deg completed, post-completion tap ignored")
+            + "reset 23.5 opens 40S transfer question, wrong first try recorded, correct transfer completes with 3/3 and first try OK, "
+            + "post-completion input ignored")
     }
 }
