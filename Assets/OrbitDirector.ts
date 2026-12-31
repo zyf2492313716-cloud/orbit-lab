@@ -35,6 +35,17 @@ export class OrbitDirector extends BaseScriptComponent {
     private targetTilt = 23.5;
     private zeroVisited = false;
     private fortyFiveVisited = false;
+    private tiltHandle: SceneObject | null = null;
+    private tiltKnob: SceneObject | null = null;
+    private camera: Camera | null = null;
+    private touchDraggingTilt = false;
+    private pinchDraggingTilt = false;
+    private pinchRayOrigin: vec3 | null = null;
+    private pinchRayDir: vec3 | null = null;
+    private latDots: SceneObject[] = [];
+    private latDotLocals: vec3[] = [];
+    private visibleLatDots = 0;
+    private lastArcKey = "";
 
     private readonly quizDays = [172, 265, 355];
     private readonly quizCorrect = [0, 0, 1];
@@ -66,6 +77,10 @@ export class OrbitDirector extends BaseScriptComponent {
         this.earthTilt = this.objects["EarthTilt"];
         this.moon = this.objects["Moon"];
         this.terminatorRing = this.objects["TerminatorRing"] || null;
+        this.tiltHandle = this.objects["TiltHandle"] || null;
+        this.tiltKnob = this.objects["TiltKnob"] || null;
+        this.camera = this.findCamera();
+        if (this.tiltHandle) this.tiltHandle.enabled = false;
 
         const hudDayObj = this.objects["HudDay"];
         if (hudDayObj) {
@@ -93,6 +108,14 @@ export class OrbitDirector extends BaseScriptComponent {
             const m = this.objects[markerNames[i]];
             if (m) this.markers.push(m);
         }
+        for (let i = 0; i < 24; i++) {
+            const name = "Lat40Dot" + (i < 10 ? "0" : "") + i;
+            const dot = this.objects[name];
+            if (dot) {
+                this.latDots.push(dot);
+                this.latDotLocals.push(dot.getTransform().getLocalPosition());
+            }
+        }
 
         this.bindInput();
         this.refreshHint();
@@ -115,6 +138,27 @@ export class OrbitDirector extends BaseScriptComponent {
         }
     }
 
+    private findCamera(): Camera | null {
+        const scan = (obj: SceneObject): Camera | null => {
+            const comp = obj.getComponent("Component.Camera");
+            if (comp) return comp;
+            for (let i = 0; i < obj.getChildrenCount(); i++) {
+                const hit = scan(obj.getChild(i));
+                if (hit) return hit;
+            }
+            return null;
+        };
+        try {
+            for (let i = 0; i < global.scene.getRootObjectsCount(); i++) {
+                const hit = scan(global.scene.getRootObject(i));
+                if (hit) return hit;
+            }
+        } catch (e) {
+            print("OrbitLab camera lookup note: " + e);
+        }
+        return null;
+    }
+
     private bindInput(): void {
         try {
             const tapEvent = this.createEvent("TapEvent");
@@ -129,7 +173,7 @@ export class OrbitDirector extends BaseScriptComponent {
                     return;
                 }
                 if (this.tiltLab) {
-                    this.handleTiltTap(pos.x);
+                    // Tilt Lab is driven by the visible knob drag, not by screen tap zones.
                     return;
                 }
                 this.advanceMonth();
@@ -139,18 +183,40 @@ export class OrbitDirector extends BaseScriptComponent {
         }
 
         try {
+            this.createEvent("TouchStartEvent").bind((event: TouchStartEvent) => {
+                if (!this.tiltLab) return;
+                const pos = event.getTouchPosition();
+                if (this.tiltTrackHit(pos)) {
+                    this.touchDraggingTilt = true;
+                    this.applyTiltAtScreen(pos);
+                }
+            });
+            this.createEvent("TouchMoveEvent").bind((event: TouchMoveEvent) => {
+                if (this.touchDraggingTilt) this.applyTiltAtScreen(event.getTouchPosition());
+            });
+            this.createEvent("TouchEndEvent").bind(() => {
+                if (this.touchDraggingTilt) {
+                    this.touchDraggingTilt = false;
+                    this.finishTiltDrag();
+                }
+            });
+        } catch (e) {
+            print("OrbitLab touch init note: " + e);
+        }
+
+        try {
             const gm: any = require("LensStudio:GestureModule");
             const hand = gm.HandType || { Left: 0, Right: 1 };
             const onLeftPinch = (): void => {
                 if (this.feedbackActive) { this.finishFeedback(); return; }
                 if (this.quizActive) { this.answerQuiz(0); return; }
-                if (this.tiltLab) { this.selectTilt(0); return; }
+                if (this.tiltLab) { this.beginPinchTilt(); return; }
                 this.advanceMonth();
             };
             const onRightPinch = (): void => {
                 if (this.feedbackActive) { this.finishFeedback(); return; }
                 if (this.quizActive) { this.answerQuiz(1); return; }
-                if (this.tiltLab) { this.selectTilt(45); return; }
+                if (this.tiltLab) { this.beginPinchTilt(); return; }
                 this.advanceMonth();
             };
             const onPalm = (): void => {
@@ -163,6 +229,19 @@ export class OrbitDirector extends BaseScriptComponent {
             gm.getPinchDownEvent(hand.Right).add(onRightPinch);
             gm.getPalmTapDownEvent(hand.Left).add(onPalm);
             gm.getPalmTapDownEvent(hand.Right).add(onPalm);
+            const onPinchUp = (): void => {
+                if (this.tiltLab) this.endPinchTilt();
+            };
+            gm.getPinchUpEvent(hand.Left).add(onPinchUp);
+            gm.getPinchUpEvent(hand.Right).add(onPinchUp);
+            const onTarget = (args: any): void => {
+                if (!args || !args.isValid || !args.handIntendsToTarget) return;
+                this.pinchRayOrigin = args.rayOriginInWorld;
+                this.pinchRayDir = args.rayDirectionInWorld;
+                if (this.tiltLab && this.pinchDraggingTilt) this.applyPinchTilt();
+            };
+            gm.getTargetingDataEvent(hand.Left).add(onTarget);
+            gm.getTargetingDataEvent(hand.Right).add(onTarget);
         } catch (e) {
             print("OrbitLab gesture init note: " + e);
         }
@@ -260,45 +339,139 @@ export class OrbitDirector extends BaseScriptComponent {
         this.targetTilt = 23.5;
         this.zeroVisited = false;
         this.fortyFiveVisited = false;
-        this.setSubtitle("TILT LAB  ·  DEC SOLSTICE\nChange Earth's tilt. Watch 40°N daylight.");
-        this.setHint("TAP LEFT  0°   ·   RIGHT  45°");
+        this.touchDraggingTilt = false;
+        this.pinchDraggingTilt = false;
+        this.setSubtitle("TILT LAB  ·  DEC SOLSTICE\nDrag the knob or pinch the track.");
+        this.setHint("DRAG THE KNOB  ·  PINCH TO TILT");
+        if (this.tiltHandle) this.tiltHandle.enabled = true;
         this.updateOrbit(0);
         print("OrbitLab tilt lab start at day 355");
     }
 
-    private handleTiltTap(x: number): void {
-        if (x < 0.33) this.selectTilt(0);
-        else if (x > 0.67) this.selectTilt(45);
-        else this.selectTilt(23.5);
+    private clampTilt(value: number): number {
+        return Math.max(0, Math.min(45, value));
+    }
+
+    private tiltFraction(value: number): number {
+        return this.clampTilt(value) / 45;
+    }
+
+    private applyTiltValue(value: number): void {
+        if (!this.tiltLab) return;
+        let v = this.clampTilt(value);
+        if (v <= 2.0) v = 0;
+        if (v >= 43.0) v = 45;
+        if (Math.abs(v - 23.5) <= 2.2) v = 23.5;
+        if (v <= 0.01) this.zeroVisited = true;
+        if (v >= 44.99) this.fortyFiveVisited = true;
+        this.targetTilt = v;
+        const h = OrbitDirector.daylightHours(355, v, this.latitude);
+        if (v <= 0.01) {
+            this.setSubtitle("TILT 0°  ·  DEC SOLSTICE\n12.0 h  ·  No tilt-driven seasons");
+        } else if (v >= 44.99) {
+            this.setSubtitle("TILT 45°  ·  DEC SOLSTICE\nDaylight 4.4 h  ·  Extreme seasons");
+        } else {
+            this.setSubtitle("TILT " + v.toFixed(1) + "°  ·  DEC SOLSTICE\nDaylight " + h.toFixed(1) + " h at 40°N");
+        }
+        if (v === 23.5 && this.zeroVisited && this.fortyFiveVisited) {
+            this.setHint("CENTER 23.5°  ·  RELEASE TO FINISH");
+        } else if (this.zeroVisited && this.fortyFiveVisited) {
+            this.setHint("BOTH TRIED  ·  DRAG TO CENTER 23.5°");
+        } else if (v <= 0.01) {
+            this.setHint("DRAG RIGHT TO 45°");
+        } else if (v >= 44.99) {
+            this.setHint("DRAG LEFT TO 0°");
+        } else {
+            this.setHint("DRAG THE KNOB  ·  PINCH TO TILT");
+        }
+    }
+
+    private finishTiltDrag(): void {
+        if (!this.tiltLab) return;
+        if (this.zeroVisited && this.fortyFiveVisited && Math.abs(this.targetTilt - 23.5) <= 2.6) {
+            this.completeTiltLab();
+        }
+    }
+
+    private tiltTrackHit(pos: vec2): boolean {
+        if (this.camera) {
+            const a = this.objects["TiltTick0"];
+            const b = this.objects["TiltTick6"];
+            if (a && b) {
+                const pa = this.camera.worldSpaceToScreenSpace(a.getTransform().getWorldPosition());
+                const pb = this.camera.worldSpaceToScreenSpace(b.getTransform().getWorldPosition());
+                const left = Math.min(pa.x, pb.x) - 0.07;
+                const right = Math.max(pa.x, pb.x) + 0.07;
+                const midY = (pa.y + pb.y) / 2;
+                return pos.x >= left && pos.x <= right && Math.abs(pos.y - midY) <= 0.11;
+            }
+        }
+        return pos.x >= 0.2 && pos.x <= 0.8 && pos.y >= 0.4 && pos.y <= 0.7;
+    }
+
+    private applyTiltAtScreen(pos: vec2): void {
+        if (!this.camera) return;
+        const a = this.objects["TiltTick0"];
+        const b = this.objects["TiltTick6"];
+        if (!a || !b) return;
+        const pa = this.camera.worldSpaceToScreenSpace(a.getTransform().getWorldPosition());
+        const pb = this.camera.worldSpaceToScreenSpace(b.getTransform().getWorldPosition());
+        const dx = pb.x - pa.x;
+        if (Math.abs(dx) < 0.0001) return;
+        this.applyTiltValue(((pos.x - pa.x) / dx) * 45);
+    }
+
+    private beginPinchTilt(): void {
+        this.pinchDraggingTilt = true;
+        this.applyPinchTilt();
+    }
+
+    private endPinchTilt(): void {
+        if (this.pinchDraggingTilt) {
+            this.pinchDraggingTilt = false;
+            this.finishTiltDrag();
+        }
+    }
+
+    private applyPinchTilt(): void {
+        if (!this.pinchRayOrigin || !this.pinchRayDir) return;
+        const a = this.objects["TiltTick0"];
+        const b = this.objects["TiltTick6"];
+        if (!a || !b) return;
+        const A = a.getTransform().getWorldPosition();
+        const B = b.getTransform().getWorldPosition();
+        const P = this.pinchRayOrigin;
+        const d = this.pinchRayDir;
+        const u = B.sub(A);
+        const w0 = P.sub(A);
+        const aa = d.dot(d);
+        const bb = d.dot(u);
+        const cc = u.dot(u);
+        const dd = d.dot(w0);
+        const ee = u.dot(w0);
+        const denom = aa * cc - bb * bb;
+        if (Math.abs(denom) < 0.00001) return;
+        const sRay = (bb * ee - cc * dd) / denom;
+        let sSeg = (aa * ee - bb * dd) / denom;
+        sSeg = Math.max(0, Math.min(1, sSeg));
+        const hitRay = P.add(d.uniformScale(sRay));
+        const hitSeg = A.add(u.uniformScale(sSeg));
+        if (hitRay.distance(hitSeg) <= 1.6) {
+            this.applyTiltValue(sSeg * 45);
+        }
     }
 
     private selectTilt(value: number): void {
         if (!this.tiltLab) return;
         if (value === 23.5) {
             if (!this.zeroVisited || !this.fortyFiveVisited) {
-                this.setHint("TRY 0° AND 45° FIRST\nCENTER RESETS 23.5°");
+                this.setHint("TRY 0° AND 45° FIRST\nPALM TAP RESETS 23.5°");
                 return;
             }
             this.completeTiltLab();
             return;
         }
-        if (value === 0) this.zeroVisited = true;
-        else if (value === 45) this.fortyFiveVisited = true;
-        this.targetTilt = value;
-        const h = OrbitDirector.daylightHours(355, value, this.latitude);
-        if (value === 0) {
-            this.setSubtitle("TILT 0°  ·  DEC SOLSTICE\n12.0 h  ·  No tilt-driven seasons");
-        } else {
-            this.setSubtitle("TILT 45°  ·  DEC SOLSTICE\nDaylight 4.4 h  ·  Extreme seasons");
-        }
-        if (this.zeroVisited && this.fortyFiveVisited) {
-            this.setHint("BOTH TRIED  ·  TAP CENTER 23.5°");
-        } else if (value === 0) {
-            this.setHint("NOW TRY RIGHT  45°\nOR CENTER TO RESET");
-        } else {
-            this.setHint("NOW TRY LEFT  0°\nOR CENTER TO RESET");
-        }
-        print("OrbitLab tilt " + value + " daylight " + h.toFixed(1) + "h");
+        this.applyTiltValue(value);
     }
 
     private completeTiltLab(): void {
@@ -308,6 +481,9 @@ export class OrbitDirector extends BaseScriptComponent {
         this.targetTilt = 23.5;
         this.setSubtitle("LESSON COMPLETE  ·  " + this.quizScore + "/3\n0° -> 12.0 h  ·  45° -> 4.4 h  ·  Tilt controls seasons");
         this.setHint("TILT CONTROLS SEASONS");
+        if (this.tiltHandle) this.tiltHandle.enabled = false;
+        this.touchDraggingTilt = false;
+        this.pinchDraggingTilt = false;
         print("OrbitLab lesson complete score " + this.quizScore
             + " tiltLab 0=12.0 45=4.4 23.5=" + OrbitDirector.daylightHours(355, 23.5).toFixed(1));
     }
@@ -335,6 +511,9 @@ export class OrbitDirector extends BaseScriptComponent {
         this.targetTilt = 23.5;
         this.zeroVisited = false;
         this.fortyFiveVisited = false;
+        this.touchDraggingTilt = false;
+        this.pinchDraggingTilt = false;
+        if (this.tiltHandle) this.tiltHandle.enabled = false;
         this.updateOrbit(0);
         this.updateLessonText(79);
         this.refreshHint();
@@ -362,6 +541,50 @@ export class OrbitDirector extends BaseScriptComponent {
         this.finishFeedback();
     }
 
+    private updateLatitudeArc(): void {
+        if (!this.earthAnchor || !this.earthTilt || this.latDots.length === 0) return;
+        const key = Math.round(this.tiltDeg * 2) + ":" + Math.round(this.day / 5);
+        if (key === this.lastArcKey) return;
+        this.lastArcKey = key;
+        const d = ((this.day - 1) % 365 + 365) % 365 + 1;
+        const yearAngle = (90 + ((d - 79) / 365) * 360) * Math.PI / 180;
+        const R = 15.0;
+        const ex = R * Math.cos(yearAngle);
+        const ey = R * Math.sin(yearAngle) * 0.407;
+        const ez = R * Math.sin(yearAngle) * 0.914;
+        const len = Math.sqrt(ex * ex + ey * ey + ez * ez);
+        if (len < 0.001) return;
+        const tx = -ex / len, ty = -ey / len, tz = -ez / len;
+        // EarthTilt's local +Z rotation is applied with the opposite sign in this scene's Z-up frame.
+        const a = -this.tiltDeg * Math.PI / 180;
+        const ca = Math.cos(a), sa = Math.sin(a);
+        let visible = 0;
+        for (let i = 0; i < this.latDots.length; i++) {
+            const local = this.latDotLocals[i];
+            const xr = local.x * ca - local.y * sa;
+            const yr = local.x * sa + local.y * ca;
+            const day = xr * tx + yr * ty + local.z * tz > 0;
+            const s = day ? 0.13 : 0.0001;
+            this.latDots[i].getTransform().setLocalScale(new vec3(s, s, s));
+            if (day) visible++;
+        }
+        this.visibleLatDots = visible;
+    }
+
+    public testLatitudeArcDots(tiltValue: number): number {
+        this.playing = false;
+        this.tiltDeg = tiltValue;
+        this.targetTilt = tiltValue;
+        this.lastArcKey = "";
+        if (this.earthTilt) {
+            this.earthTilt.getTransform().setLocalRotation(
+                quat.fromEulerAngles(0, 0, tiltValue * Math.PI / 180)
+            );
+        }
+        this.updateLatitudeArc();
+        return this.visibleLatDots;
+    }
+
     public testState(): any {
         return {
             quizIndex: this.quizIndex,
@@ -373,8 +596,60 @@ export class OrbitDirector extends BaseScriptComponent {
             complete: this.complete,
             targetTilt: this.targetTilt,
             zeroVisited: this.zeroVisited,
-            fortyFiveVisited: this.fortyFiveVisited
+            fortyFiveVisited: this.fortyFiveVisited,
+            tiltDeg: this.tiltDeg,
+            handleVisible: !!(this.tiltHandle && this.tiltHandle.enabled),
+            touchDragging: this.touchDraggingTilt,
+            pinchDragging: this.pinchDraggingTilt,
+            visibleLatDots: this.visibleLatDots,
+            totalLatDots: this.latDots.length
         };
+    }
+
+    public testDragTiltTo(fraction: number): void {
+        this.applyTiltValue(Math.max(0, Math.min(1, fraction)) * 45);
+    }
+
+    public testEndTiltDrag(): void {
+        this.touchDraggingTilt = false;
+        this.pinchDraggingTilt = false;
+        this.finishTiltDrag();
+    }
+
+    public testBeginTouchDragAt(x: number, y: number): boolean {
+        const pos = new vec2(x, y);
+        if (!this.tiltTrackHit(pos)) return false;
+        this.touchDraggingTilt = true;
+        this.applyTiltAtScreen(pos);
+        return true;
+    }
+
+    public testMoveTouchDragTo(x: number, y: number): void {
+        if (this.touchDraggingTilt) this.applyTiltAtScreen(new vec2(x, y));
+    }
+
+    public testPinchTowardWorld(point: vec3): boolean {
+        if (!this.camera) return false;
+        const origin = this.camera.getSceneObject().getTransform().getWorldPosition();
+        const dir = point.sub(origin).normalize();
+        this.pinchRayOrigin = origin;
+        this.pinchRayDir = dir;
+        this.beginPinchTilt();
+        return this.pinchDraggingTilt;
+    }
+
+    public testEndPinch(): void {
+        this.endPinchTilt();
+    }
+
+    public testHandleScreen(): any {
+        if (!this.camera) return { camera: false };
+        const a = this.objects["TiltTick0"];
+        const b = this.objects["TiltTick6"];
+        if (!a || !b) return { camera: true, objects: false };
+        const pa = this.camera.worldSpaceToScreenSpace(a.getTransform().getWorldPosition());
+        const pb = this.camera.worldSpaceToScreenSpace(b.getTransform().getWorldPosition());
+        return { camera: true, ax: pa.x, ay: pa.y, bx: pb.x, by: pb.y };
     }
 
     private setSubtitle(text: string): void {
@@ -402,8 +677,8 @@ export class OrbitDirector extends BaseScriptComponent {
         }
         if (this.tiltLab) {
             this.setHint(this.zeroVisited && this.fortyFiveVisited
-                ? "BOTH TRIED  ·  TAP CENTER 23.5°"
-                : "TAP LEFT  0°   ·   RIGHT  45°");
+                ? "BOTH TRIED  ·  DRAG TO CENTER 23.5°"
+                : "DRAG THE KNOB  ·  PINCH TO TILT");
             return;
         }
         if (this.complete) {
@@ -452,6 +727,16 @@ export class OrbitDirector extends BaseScriptComponent {
             this.earthTilt.getTransform().setLocalRotation(
                 quat.fromEulerAngles(0, 0, this.tiltDeg * Math.PI / 180)
             );
+        }
+        this.updateLatitudeArc();
+        if (this.tiltHandle) {
+            this.tiltHandle.enabled = this.tiltLab;
+            if (this.tiltKnob) {
+                const f = this.tiltFraction(this.tiltDeg);
+                this.tiltKnob.getTransform().setLocalPosition(new vec3(-3 + 6 * f, 0.02, 0.2));
+                const pulse = 0.4 + (this.touchDraggingTilt || this.pinchDraggingTilt ? 0.08 : 0.03 * Math.sin(this.elapsed * 4));
+                this.tiltKnob.getTransform().setLocalScale(new vec3(pulse, pulse, pulse));
+            }
         }
         if (this.tiltLabel) {
             const rounded = Math.round(this.tiltDeg * 10) / 10;

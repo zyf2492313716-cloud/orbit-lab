@@ -49,6 +49,17 @@ export class OrbitSceneContractScenario extends Scenario {
         const director = directorObj!.getComponent(OrbitDirector.getTypeName()) as unknown as OrbitDirector
         expect(director, "missing OrbitDirector script").toBeTruthy()
 
+        // Visual daylight arc: the 24 visible 40°N ring samples track the calculated fraction.
+        director.testEnterTiltLab()
+        const dots0 = director.testLatitudeArcDots(0)
+        const dots235 = director.testLatitudeArcDots(23.5)
+        const dots45 = director.testLatitudeArcDots(45)
+        expect(dots0 >= 11 && dots0 <= 13, `0 deg visible ring dots ${dots0}`).toBeTruthy()
+        expect(dots235 >= 8 && dots235 <= 10, `23.5 deg visible ring dots ${dots235}`).toBeTruthy()
+        expect(dots45 >= 3 && dots45 <= 6, `45 deg visible ring dots ${dots45}`).toBeTruthy()
+        expect(dots45 < dots235 && dots235 < dots0,
+            `ring dots not decreasing with tilt: ${dots0}/${dots235}/${dots45}`).toBeTruthy()
+
         // Negative path 1: a fresh tilt lab ignores a direct reset to 23.5 until 0 and 45 are visited.
         director.testResetLesson()
         director.testEnterTiltLab()
@@ -60,6 +71,72 @@ export class OrbitSceneContractScenario extends Scenario {
         state = director.testState()
         expect(state.complete === false, "direct 23.5 completed before trying 0 and 45").toBeTruthy()
         expect(textOf("HudHint").indexOf("TRY 0° AND 45° FIRST") >= 0, "gating hint missing").toBeTruthy()
+
+        // Visible knob contract: handle appears only in the tilt lab, a screen drag moves the
+        // continuous tilt through both endpoints, and releasing near the center completes.
+        director.testResetLesson()
+        director.testEnterTiltLab()
+        await waitUntil(() => textOf("HudSubtitle").indexOf("TILT LAB") >= 0, 2000,
+            () => "tilt lab did not open for knob drag")
+        state = director.testState()
+        expect(state.handleVisible === true, "tilt handle not visible in tilt lab").toBeTruthy()
+        const hs: any = director.testHandleScreen()
+        expect(hs.camera === true && typeof hs.ax === "number" && typeof hs.bx === "number",
+            "handle track screen projection missing").toBeTruthy()
+        const hx0: number = hs.ax;
+        const hx1: number = hs.bx;
+        const hy: number = hs.ay;
+        expect(Math.abs(hx1 - hx0) > 0.08, "handle track projects too narrow: " + hx0 + ".." + hx1).toBeTruthy()
+        expect(director.testBeginTouchDragAt(hx0 + (hx1 - hx0) * 0.5, hy),
+            "touch drag did not hit the projected handle track").toBeTruthy()
+        state = director.testState()
+        expect(state.touchDragging === true && state.targetTilt > 20 && state.targetTilt < 25,
+            "center drag did not map to mid tilt: " + state.targetTilt).toBeTruthy()
+        director.testMoveTouchDragTo(hx0 + (hx1 - hx0) * 0.02, hy)
+        expect(state = director.testState(), "state").toBeTruthy()
+        expect(state.targetTilt <= 1.0 && state.zeroVisited === true,
+            "drag left did not reach 0 deg: " + state.targetTilt).toBeTruthy()
+        director.testMoveTouchDragTo(hx0 + (hx1 - hx0) * 0.98, hy)
+        state = director.testState()
+        expect(state.targetTilt >= 44.0 && state.fortyFiveVisited === true,
+            "drag right did not reach 45 deg: " + state.targetTilt).toBeTruthy()
+        // Pinch ray contract: a ray from the camera through the visible track moves the same knob.
+        const tick0 = findSceneObjectByName("TiltTick0");
+        const tick6 = findSceneObjectByName("TiltTick6");
+        expect(tick0 && tick6, "missing tilt tick endpoints").toBeTruthy()
+        const A = tick0!.getTransform().getWorldPosition();
+        const B = tick6!.getTransform().getWorldPosition();
+        const mid = A.add(B.sub(A).uniformScale(0.5));
+        expect(director.testPinchTowardWorld(mid), "pinch toward midpoint did not start").toBeTruthy()
+        state = director.testState()
+        expect(state.pinchDragging === true && state.targetTilt > 20 && state.targetTilt < 25,
+            "pinch midpoint did not map to mid tilt: " + state.targetTilt).toBeTruthy()
+        director.testPinchTowardWorld(A.add(B.sub(A).uniformScale(0.02)))
+        state = director.testState()
+        expect(state.targetTilt <= 2.0, "pinch left did not reach low tilt: " + state.targetTilt).toBeTruthy()
+        director.testPinchTowardWorld(A.add(B.sub(A).uniformScale(0.98)))
+        state = director.testState()
+        expect(state.targetTilt >= 43.0, "pinch right did not reach high tilt: " + state.targetTilt).toBeTruthy()
+        director.testPinchTowardWorld(mid)
+        director.testEndPinch()
+        await waitUntil(() => director.testState().complete === true, 3000,
+            () => "drag/pinch back to center did not complete tilt lab")
+        state = director.testState()
+        expect(state.handleVisible === false && state.tiltLab === false,
+            "handle stayed visible after completion").toBeTruthy()
+
+        // Magnet check: releasing within the center snap band completes without pixel-perfect dragging.
+        director.testResetLesson()
+        director.testEnterTiltLab()
+        director.testSelectTilt(0)
+        director.testSelectTilt(45)
+        director.testDragTiltTo(24.6 / 45)
+        state = director.testState()
+        expect(Math.abs(state.targetTilt - 23.5) < 0.01,
+            "center magnet did not snap 24.6 to 23.5: " + state.targetTilt).toBeTruthy()
+        director.testEndTiltDrag()
+        await waitUntil(() => director.testState().complete === true, 3000,
+            () => "center magnet release did not complete tilt lab")
 
         // Negative path 2: quiz wrong answer earns 0, and a duplicate tap during feedback is ignored.
         director.testResetLesson()
@@ -134,8 +211,9 @@ export class OrbitSceneContractScenario extends Scenario {
         expect(state.complete === true && state.targetTilt === 23.5,
             "tap after completion changed the lesson").toBeTruthy()
 
-        print("OrbitContractScenario PASSED: 14 scene objects, daylight 14.9/12.0/9.1 at 23.5 deg, "
-            + "quiz wrong/duplicate blocked, quiz 3/3 score 3, tilt gating blocks direct 23.5 and early reset, "
-            + "tilt lab 0 deg=12.0 h, 45 deg=4.4 h, reset 23.5 deg completed, post-completion tap ignored")
+        print("OrbitContractScenario PASSED: 14 scene objects, daylight 14.9/12.0/9.1 at 23.5 deg, daylight arc dots " + dots0 + "/" + dots235 + "/" + dots45 + ", "
+            + "quiz wrong/duplicate blocked, quiz 3/3 score 3, visible knob touch drag and pinch ray 0->45->center completed, "
+            + "tilt gating blocks direct 23.5 and early reset, tilt lab 0 deg=12.0 h, 45 deg=4.4 h, "
+            + "reset 23.5 deg completed, post-completion tap ignored")
     }
 }

@@ -29,11 +29,11 @@ Devpost submission: https://devpost.com/software/orbit-lab-m7z6qj
 
 After the third answer, the orbit stops at day 355 and the Tilt Lab opens on the December solstice.
 
-- Tap or click the left third for 0°, the right third for 45°, or the centre to reset to 23.5°.
-- The axis, Earth, label and daylight number update immediately.
+- A visible tilt knob appears on a tick-marked track beside Earth. Drag the knob left or right, or pinch and move your hand along the track; the knob follows continuously and magnetically snaps at 0°, 23.5° and 45°.
+- The axis, Earth, label, daylight number and the 24 dots around the 40°N latitude ring update as the tilt changes. Dots on the daylight side stay visible and dots on the night side collapse, giving `12 / 9 / 4` visible ring dots at `0° / 23.5° / 45°`, matching the daylight fraction.
 - 0° tilt shows `12.0 h` and `No tilt-driven seasons`.
 - 45° tilt shows `Daylight 4.4 h` and `Extreme seasons`.
-- Reset to 23.5° is gated: the user must try both 0° and 45° before the centre completes the lesson. Completion shows `LESSON COMPLETE · 3/3` with `0° -> 12.0 h · 45° -> 4.4 h · Tilt controls seasons`.
+- Reset to 23.5° is gated: the user must try both 0° and 45° first. Once both are tried, dragging the knob to the centre snaps to 23.5° and releasing within 2.6° completes the lesson (`CENTER 23.5° · RELEASE TO FINISH`). Completion shows `LESSON COMPLETE · 3/3` with `0° -> 12.0 h · 45° -> 4.4 h · Tilt controls seasons`.
 
 ### Daylight model
 
@@ -49,18 +49,19 @@ This gives 14.9 h at day 172, 12.0 h at days 265 and 79, and 9.1 h at day 355 wi
 
 | Input | Action |
 | --- | --- |
-| Pinch, left or right hand | Normal play: advance one month. Quiz: left = A, right = B. Feedback: continue. Tilt Lab: left = 0°, right = 45° |
-| Tap / mouse click in Preview | Normal play: advance one month. Quiz: left half = A, right half = B. Feedback: continue. Tilt Lab: left third = 0°, right third = 45°, centre = reset to 23.5° |
-| Palm tap, left or right hand | Normal play: pause or resume the year. Quiz: ignored while a quiz is open. Feedback: continue. Tilt Lab: reset to 23.5° and complete once both tilts were tried |
+| Drag the visible knob with mouse/touch | Tilt Lab: scrub tilt continuously between 0° and 45°; release at an endpoint or near centre to snap |
+| Pinch and move along the tilt track | Normal play: advance one month. Quiz: left hand = A, right hand = B. Feedback: continue. Tilt Lab: grab the knob and move it along the track |
+| Tap / mouse click in Preview | Normal play: advance one month. Quiz: left half = A, right half = B. Feedback: continue. Tilt Lab: ignored (the knob owns the tilt) |
+| Palm tap, left or right hand | Normal play: pause or resume the year. Quiz: ignored while a quiz is open. Feedback: continue. Tilt Lab: reset to 23.5° (completes once both 0° and 45° were tried) |
 
-Hardware hand-tracking gestures are wired through `GestureModule` but were not tested on physical Spectacles. The Preview recording was driven through the LEAF scenario runner and Lens Studio MCP gesture injection, which exercised the same scene-level `TapEvent` and preview state used by the lesson.
+Hardware hand-tracking gestures are wired through `GestureModule` but were not tested on physical Spectacles. The Preview run was driven through Lens Studio MCP gesture injection plus the same `TouchStart`/`TouchMove`/`TouchEnd` handlers used by the knob; the LEAF scenario also exercises the knob projection, drag and pinch ray contracts directly.
 
 ## Run it
 
 1. Open `OrbitLab.esproj` in **Lens Studio 5.25.2** or newer.
 2. Open the `Scene` scene under `Assets/Scene.scene`.
 3. Connect to `Preview 1` with the **Plane** environment and press Play / Refresh Preview.
-4. Let the year run. When a quiz card appears, click the left or right half of the preview to answer, then click once more during feedback to continue. In the Tilt Lab, click left for 0°, right for 45°, then centre to reset and finish.
+4. Let the year run. When a quiz card appears, click the left or right half of the preview to answer. Wait five seconds for feedback to advance. In the Tilt Lab, drag the visible knob to 0° and 45°, then drag back to the centre and release to finish.
 
 Lens Studio may rebuild its local `Cache/` the first time it opens the project; that folder is not tracked.
 
@@ -68,7 +69,7 @@ Lens Studio may rebuild its local `Cache/` the first time it opens the project; 
 
 - One TypeScript component, [`Assets/OrbitDirector.ts`](Assets/OrbitDirector.ts), owns orbital position, Earth and Moon transforms, axis tilt, marker highlight, HUD text, geometric daylight, quiz state, scoring, the Tilt Lab state machine and gesture handlers.
 - [`Assets/OrbitContractScenario.ts`](Assets/OrbitContractScenario.ts) is a CLAD LEAF scenario that asserts the saved scene, the daylight numbers and the Tilt Lab transitions inside Lens Studio Preview. It is registered by [`Assets/OrbitScenarioIndex.ts`](Assets/OrbitScenarioIndex.ts).
-- The scene is authored in Lens Studio from the **Spectacles Base Template**, with eight custom Unlit materials under `Assets/Materials/Orbit*.mat`.
+- The scene is authored in Lens Studio from the **Spectacles Base Template**, with custom Unlit materials under `Assets/Materials` (`Orbit*.mat`, `SunMat.mat`, `TiltKnobMat.mat` and `TiltTrackMat.mat`). The Tilt Lab handle, track, ticks and 24 `Lat40Dot*` ring markers are scene objects built through the CLAD virtual-scene tool.
 - Lens Studio 5.25.2's CLAD plugin (`ls-clad` 1.2.1) provided the MCP tool path and the LEAF scenario runner used during development. See [`devpost/clad-workflow.md`](devpost/clad-workflow.md) and [`devpost/clad-evidence.md`](devpost/clad-evidence.md).
 - Planning and build notes are in [`devpost/design-brief.md`](devpost/design-brief.md) and [`devpost/build-notes.md`](devpost/build-notes.md).
 
@@ -90,9 +91,9 @@ Packages/                   Packages referenced by the project
 ## Verification
 
 - Lens Studio 5.25.2 reports `TypeScript compilation succeeded`.
-- CLAD LEAF scenario `orbit_scene_contract` ran against `Preview 1` and returned `{"status":"succeeded","target":"preview"}`. The runtime log printed `OrbitContractScenario PASSED: 14 scene objects, daylight 14.9/12.0/9.1 at 23.5 deg, tilt lab 0 deg=12.0 h, 45 deg=4.4 h, reset 23.5 deg completed`.
-- The full 74-second Preview recording shows a 3/3 quiz run and the Tilt Lab: day 172 → 14.9 h, day 265 → 12.0 h, day 355 → 9.1 h, tilt 0° → 12.0 h, tilt 45° → 4.4 h, reset 23.5° → `LESSON COMPLETE · 3/3`. See `Docs/screenshots/tilt-lab-0deg.png`, `tilt-lab-45deg.png`, `lesson-complete.png` and `clad-leaf-evidence.png`.
-- The runtime log recorded `quiz 1 answer 0 correct score 1`, `quiz 2 answer 0 correct score 2`, `quiz 3 answer 1 correct score 3`, `tilt lab start at day 355`, `tilt 0 daylight 12.0h`, `tilt 45 daylight 4.4h` and `lesson complete score 3 tiltLab 0=12.0 45=4.4 23.5=9.1`.
+- CLAD LEAF scenario `orbit_scene_contract` ran against `Preview 1` at 16:24 local and returned `{"status":"succeeded","target":"preview"}`. The runtime log printed `OrbitContractScenario PASSED: 14 scene objects, daylight 14.9/12.0/9.1 at 23.5 deg, daylight arc dots 12/9/4, quiz wrong/duplicate blocked, quiz 3/3 score 3, visible knob touch drag and pinch ray 0->45->center completed, tilt gating blocks direct 23.5 and early reset, tilt lab 0 deg=12.0 h, 45 deg=4.4 h, reset 23.5 deg completed, post-completion tap ignored`.
+- Preview screenshots in `Docs/screenshots/` show the Tilt Lab start at 23.5° (`9.1 h`), 0° (`12.0 h`), 45° (`4.4 h`) and the gated centre completion (`LESSON COMPLETE · 3/3`).
+- The MCP-driven Preview run recorded `quiz 1 answer 0 correct score 1`, `quiz 2 answer 0 correct score 2`, `quiz 3 answer 1 correct score 3`, `tilt lab start at day 355` and `lesson complete score 3 tiltLab 0=12.0 45=4.4 23.5=9.1`.
 - Gesture handlers are type-checked and wired, but real Spectacles hand-tracked gestures remain unverified because no device was available.
 
 ## Third-party and template credits

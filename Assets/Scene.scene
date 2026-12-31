@@ -901,6 +901,21 @@
     []
   Components:
     - !<own> fa3c808d-08e1-4ec0-b4b6-0ca8254aac69
+- !<SceneObject/14ae434f-f7ac-48cb-b7f2-f6c6505888bc>
+  PrefabRemaps:
+    []
+  Name: TiltKnob
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.133000, y: 0.020000, z: 0.200000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 0.420000, y: 0.420000, z: 0.420000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 84dfc1c7-a5e6-4425-9b1c-f5ce5cc199fd
 - !<SceneObject/15dad7f4-b327-408c-ad52-df9a077767f1>
   PrefabRemaps:
     []
@@ -916,6 +931,21 @@
     []
   Components:
     - !<own> 5d7ee0ca-20e5-4798-b9f1-4fa3260f7339
+- !<SceneObject/1807fb38-c484-4dd9-a1c3-67a5d734ba70>
+  PrefabRemaps:
+    []
+  Name: TiltTick3
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 0.110000, y: 0.110000, z: 0.110000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> ff016933-9989-4f85-baf4-c55622318976
 - !<SceneObject/181c239f-175e-4912-94fc-d37a2599b2d6>
   PrefabRemaps:
     []
@@ -2019,6 +2049,21 @@
     - !<own> 54130007-65c1-48d3-b9df-0866d8112e01
   Components:
     []
+- !<SceneObject/3bb0a3cd-a8f3-49dd-a017-326fb88319b8>
+  PrefabRemaps:
+    []
+  Name: TiltTick2
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: -1.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 0.110000, y: 0.110000, z: 0.110000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> eef35f22-2a82-4a77-a91e-1c7fac267760
 - !<SceneObject/3c9ae82d-31ee-42b7-b0cb-6e7161b24085>
   PrefabRemaps:
     []
@@ -2581,6 +2626,32 @@
     []
   Components:
     - !<own> 5f153ad7-2baa-4fd9-a298-0dcfad86da3b
+- !<SceneObject/4d410b41-36b8-486c-87c8-2e76c61a1a11>
+  PrefabRemaps:
+    []
+  Name: TiltHandle
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: -5.550000, z: 2.400000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.280000, y: 1.280000, z: 1.280000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 5f1ca67a-6590-4459-87ed-3c2cbbc37cca
+    - !<own> f6a75bbc-274a-48a5-b5a7-b52a47e7dac6
+    - !<own> dd8aecb5-529d-49c3-a92a-c19ef90b48c4
+    - !<own> 3bb0a3cd-a8f3-49dd-a017-326fb88319b8
+    - !<own> 1807fb38-c484-4dd9-a1c3-67a5d734ba70
+    - !<own> d400da79-0450-44a1-b2e0-406304bc2e9a
+    - !<own> ed8bcdce-eb60-4147-8c58-51878f417e10
+    - !<own> ac88e8ab-eda1-41f5-b23c-85b05fd3d86d
+    - !<own> 14ae434f-f7ac-48cb-b7f2-f6c6505888bc
+    - !<own> d1f7aa8e-f496-47a0-b9b6-a95e060fcaf1
+    - !<own> e8841521-fbe6-4d50-9c25-262df193be81
+    - !<own> e29ad335-2304-4ba0-af03-f63857363fb0
+  Components:
+    []
 - !<SceneObject/4e04968b-f4b2-4809-8789-bfeb530de5ad>
   PrefabRemaps:
     []
@@ -2631,6 +2702,26 @@
     []
   Components:
     - !<own> 3a882a07-dab0-4a97-83bd-8e6f06d83d62
+- !<RenderMeshVisual/4f436c18-f021-4ce4-a131-df2ff2c2adf9>
+  PrefabRemaps:
+    []
+  Name: Render Mesh Visual
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 2c280867-5d2a-4034-b362-baf8076a0c9c
+  Mesh: !<reference> dcfbd640-1dad-4f22-80ae-5d2ad159caaa
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
 - !<RenderMeshVisual/4fa39c02-a3ea-459b-b40d-1c9c4e987d7f>
   PrefabRemaps:
     []
@@ -2916,6 +3007,21 @@
   ScriptTypes:
     "":
       {}
+- !<SceneObject/5f1ca67a-6590-4459-87ed-3c2cbbc37cca>
+  PrefabRemaps:
+    []
+  Name: TiltHandleTitle
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.950000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 0.620000, y: 0.620000, z: 0.620000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> e3632566-91b5-4ecb-bf0b-2511cb4e8a97
 - !<SceneObject/5f9fd358-fc6a-483c-8c8e-d8849352e5d6>
   PrefabRemaps:
     []
@@ -3302,6 +3408,91 @@
     - !<own> ca40734c-262f-48d3-affa-9f99cd2940f7
   Components:
     []
+- !<Text/6af6405c-4636-4d86-b68c-4d20849b81f5>
+  PrefabRemaps:
+    []
+  Name: Text
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Text: 45°
+  CustomMaterial: !<reference> 00000000-0000-0000-0000-000000000000
+  Editable: false
+  ShowEditingPreview: true
+  TouchHandler: !<reference> 00000000-0000-0000-0000-000000000000
+  EnableRichText: false
+  SizeToFit: false
+  FontSize: 26.000000
+  FontSource: !<reference> 00000000-0000-0000-0000-000000000000
+  PreferredStyle: Regular
+  LayoutRect:
+    left: -7.500000
+    bottom: -2.250000
+    right: 7.500000
+    top: 2.250000
+  DebugRenderLayoutRect: false
+  OverflowVertical: Overflow
+  OverflowHorizontal: Overflow
+  Fill: !<TextFill>
+    Mode: Solid
+    Color: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+    Texture: !<reference> 00000000-0000-0000-0000-000000000000
+    ColorTint: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+    TileCount: 5.000000
+    TileZone: Rect
+    TextureStretch: FitWidth
+  BlendMode: PremultipliedAlphaAuto
+  Outline: !<OutlineSettings>
+    Enabled: false
+    Fill: !<TextFill>
+      Mode: Solid
+      Color: {x: 0.000000, y: 0.000000, z: 0.000000, w: 1.000000}
+      Texture: !<reference> 00000000-0000-0000-0000-000000000000
+      ColorTint: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+      TileCount: 5.000000
+      TileZone: Rect
+      TextureStretch: FitWidth
+    Size: 0.250000
+  Dropshadow: !<DropshadowSettings>
+    Enabled: false
+    Fill: !<TextFill>
+      Mode: Solid
+      Color: {x: 0.000000, y: 0.000000, z: 0.000000, w: 1.000000}
+      Texture: !<reference> 00000000-0000-0000-0000-000000000000
+      ColorTint: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+      TileCount: 5.000000
+      TileZone: Rect
+      TextureStretch: FitWidth
+    OffsetX: 0.250000
+    OffsetY: 0.250000
+  Background: !<BackgroundSettings>
+    Enabled: false
+    Fill: !<TextFill>
+      Mode: Solid
+      Color: {x: 0.000000, y: 0.000000, z: 0.000000, w: 1.000000}
+      Texture: !<reference> 00000000-0000-0000-0000-000000000000
+      ColorTint: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+      TileCount: 5.000000
+      TileZone: Rect
+      TextureStretch: FitWidth
+    Margins:
+      left: 0.000000
+      bottom: 0.000000
+      right: 0.000000
+      top: 0.000000
+    CornerRadius: 0.000000
+  AdvancedLayout: !<TextAdvancedLayout>
+    ExtentsTarget: !<reference> 00000000-0000-0000-0000-000000000000
+    LetterSpacing: 0.000000
+    LineSpacing: 1.000000
+    CapitalizationOverride: None
+  DepthTest: false
+  TwoSided: false
 - !<RenderMeshVisual/6c022473-4eb4-44e4-a320-973e43e8cbc4>
   PrefabRemaps:
     []
@@ -3846,6 +4037,26 @@
     []
   Components:
     - !<own> 09c1db8f-a93d-4533-aac7-e026550ee8fc
+- !<RenderMeshVisual/7d9d49a9-4d84-4f0b-add8-30a55caa02d8>
+  PrefabRemaps:
+    []
+  Name: Render Mesh Visual
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 2c280867-5d2a-4034-b362-baf8076a0c9c
+  Mesh: !<reference> dcfbd640-1dad-4f22-80ae-5d2ad159caaa
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
 - !<SceneObject/7dac538c-db0f-4350-a422-7f9595c62ba0>
   PrefabRemaps:
     []
@@ -4002,6 +4213,26 @@
     - !<own> 4e04968b-f4b2-4809-8789-bfeb530de5ad
   Components:
     []
+- !<RenderMeshVisual/824d5ff9-d572-4aee-9157-972839b575a8>
+  PrefabRemaps:
+    []
+  Name: Render Mesh Visual
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 2c280867-5d2a-4034-b362-baf8076a0c9c
+  Mesh: !<reference> dcfbd640-1dad-4f22-80ae-5d2ad159caaa
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
 - !<SceneObject/82a4b4e8-283b-441c-8b94-9fdc50c958f2>
   PrefabRemaps:
     []
@@ -4097,6 +4328,46 @@
     - !<own> 08e3cc22-f2e1-49fb-9ddc-145fe6547ce3
   Components:
     []
+- !<RenderMeshVisual/84dfc1c7-a5e6-4425-9b1c-f5ce5cc199fd>
+  PrefabRemaps:
+    []
+  Name: Render Mesh Visual
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 93a33f98-2dde-47c7-a42e-80596aee1b16
+  Mesh: !<reference> dcfbd640-1dad-4f22-80ae-5d2ad159caaa
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<RenderMeshVisual/8527c770-e83c-4e45-a8b1-001c9c8c24a7>
+  PrefabRemaps:
+    []
+  Name: Render Mesh Visual
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 2c280867-5d2a-4034-b362-baf8076a0c9c
+  Mesh: !<reference> dcfbd640-1dad-4f22-80ae-5d2ad159caaa
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
 - !<RenderMeshVisual/8589eece-e873-431a-b00c-1f826ddaa330>
   PrefabRemaps:
     []
@@ -4304,6 +4575,91 @@
     - !<own> b859e31c-4c76-46bd-bd6a-042228e52728
   Components:
     []
+- !<Text/8cde4c2e-f9dc-4269-81b8-57e82dfa1a38>
+  PrefabRemaps:
+    []
+  Name: Text
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Text: 23.5°
+  CustomMaterial: !<reference> 00000000-0000-0000-0000-000000000000
+  Editable: false
+  ShowEditingPreview: true
+  TouchHandler: !<reference> 00000000-0000-0000-0000-000000000000
+  EnableRichText: false
+  SizeToFit: false
+  FontSize: 26.000000
+  FontSource: !<reference> 00000000-0000-0000-0000-000000000000
+  PreferredStyle: Regular
+  LayoutRect:
+    left: -7.500000
+    bottom: -2.250000
+    right: 7.500000
+    top: 2.250000
+  DebugRenderLayoutRect: false
+  OverflowVertical: Overflow
+  OverflowHorizontal: Overflow
+  Fill: !<TextFill>
+    Mode: Solid
+    Color: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+    Texture: !<reference> 00000000-0000-0000-0000-000000000000
+    ColorTint: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+    TileCount: 5.000000
+    TileZone: Rect
+    TextureStretch: FitWidth
+  BlendMode: PremultipliedAlphaAuto
+  Outline: !<OutlineSettings>
+    Enabled: false
+    Fill: !<TextFill>
+      Mode: Solid
+      Color: {x: 0.000000, y: 0.000000, z: 0.000000, w: 1.000000}
+      Texture: !<reference> 00000000-0000-0000-0000-000000000000
+      ColorTint: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+      TileCount: 5.000000
+      TileZone: Rect
+      TextureStretch: FitWidth
+    Size: 0.250000
+  Dropshadow: !<DropshadowSettings>
+    Enabled: false
+    Fill: !<TextFill>
+      Mode: Solid
+      Color: {x: 0.000000, y: 0.000000, z: 0.000000, w: 1.000000}
+      Texture: !<reference> 00000000-0000-0000-0000-000000000000
+      ColorTint: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+      TileCount: 5.000000
+      TileZone: Rect
+      TextureStretch: FitWidth
+    OffsetX: 0.250000
+    OffsetY: 0.250000
+  Background: !<BackgroundSettings>
+    Enabled: false
+    Fill: !<TextFill>
+      Mode: Solid
+      Color: {x: 0.000000, y: 0.000000, z: 0.000000, w: 1.000000}
+      Texture: !<reference> 00000000-0000-0000-0000-000000000000
+      ColorTint: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+      TileCount: 5.000000
+      TileZone: Rect
+      TextureStretch: FitWidth
+    Margins:
+      left: 0.000000
+      bottom: 0.000000
+      right: 0.000000
+      top: 0.000000
+    CornerRadius: 0.000000
+  AdvancedLayout: !<TextAdvancedLayout>
+    ExtentsTarget: !<reference> 00000000-0000-0000-0000-000000000000
+    LetterSpacing: 0.000000
+    LineSpacing: 1.000000
+    CapitalizationOverride: None
+  DepthTest: false
+  TwoSided: false
 - !<SceneObject/8ce1d70d-0195-4d16-b86b-160efb58c3b6>
   PrefabRemaps:
     []
@@ -4442,6 +4798,91 @@
       right: 1.100000
       top: 0.550000
     CornerRadius: 0.700000
+  AdvancedLayout: !<TextAdvancedLayout>
+    ExtentsTarget: !<reference> 00000000-0000-0000-0000-000000000000
+    LetterSpacing: 0.000000
+    LineSpacing: 1.000000
+    CapitalizationOverride: None
+  DepthTest: false
+  TwoSided: false
+- !<Text/932c30ef-0752-4ed7-a33f-fa1fdc82f3e5>
+  PrefabRemaps:
+    []
+  Name: Text
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Text: 0°
+  CustomMaterial: !<reference> 00000000-0000-0000-0000-000000000000
+  Editable: false
+  ShowEditingPreview: true
+  TouchHandler: !<reference> 00000000-0000-0000-0000-000000000000
+  EnableRichText: false
+  SizeToFit: false
+  FontSize: 26.000000
+  FontSource: !<reference> 00000000-0000-0000-0000-000000000000
+  PreferredStyle: Regular
+  LayoutRect:
+    left: -7.500000
+    bottom: -2.250000
+    right: 7.500000
+    top: 2.250000
+  DebugRenderLayoutRect: false
+  OverflowVertical: Overflow
+  OverflowHorizontal: Overflow
+  Fill: !<TextFill>
+    Mode: Solid
+    Color: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+    Texture: !<reference> 00000000-0000-0000-0000-000000000000
+    ColorTint: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+    TileCount: 5.000000
+    TileZone: Rect
+    TextureStretch: FitWidth
+  BlendMode: PremultipliedAlphaAuto
+  Outline: !<OutlineSettings>
+    Enabled: false
+    Fill: !<TextFill>
+      Mode: Solid
+      Color: {x: 0.000000, y: 0.000000, z: 0.000000, w: 1.000000}
+      Texture: !<reference> 00000000-0000-0000-0000-000000000000
+      ColorTint: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+      TileCount: 5.000000
+      TileZone: Rect
+      TextureStretch: FitWidth
+    Size: 0.250000
+  Dropshadow: !<DropshadowSettings>
+    Enabled: false
+    Fill: !<TextFill>
+      Mode: Solid
+      Color: {x: 0.000000, y: 0.000000, z: 0.000000, w: 1.000000}
+      Texture: !<reference> 00000000-0000-0000-0000-000000000000
+      ColorTint: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+      TileCount: 5.000000
+      TileZone: Rect
+      TextureStretch: FitWidth
+    OffsetX: 0.250000
+    OffsetY: 0.250000
+  Background: !<BackgroundSettings>
+    Enabled: false
+    Fill: !<TextFill>
+      Mode: Solid
+      Color: {x: 0.000000, y: 0.000000, z: 0.000000, w: 1.000000}
+      Texture: !<reference> 00000000-0000-0000-0000-000000000000
+      ColorTint: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+      TileCount: 5.000000
+      TileZone: Rect
+      TextureStretch: FitWidth
+    Margins:
+      left: 0.000000
+      bottom: 0.000000
+      right: 0.000000
+      top: 0.000000
+    CornerRadius: 0.000000
   AdvancedLayout: !<TextAdvancedLayout>
     ExtentsTarget: !<reference> 00000000-0000-0000-0000-000000000000
     LetterSpacing: 0.000000
@@ -5113,6 +5554,21 @@
   BlendNormals: false
   BlendShapes:
     {}
+- !<SceneObject/ac88e8ab-eda1-41f5-b23c-85b05fd3d86d>
+  PrefabRemaps:
+    []
+  Name: TiltTick6
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 3.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 0.110000, y: 0.110000, z: 0.110000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 7d9d49a9-4d84-4f0b-add8-30a55caa02d8
 - !<ScriptComponent/ad33d31b-c13f-4412-bbdf-57fb0af0cc79>
   PrefabRemaps:
     []
@@ -5315,6 +5771,26 @@
     - !<own> fcc185fc-4e88-4e9e-9c71-40bd83b1b0ed
   Components:
     []
+- !<RenderMeshVisual/b5bf56a2-9aeb-481b-9778-1f377ecfb3ae>
+  PrefabRemaps:
+    []
+  Name: Render Mesh Visual
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 2c280867-5d2a-4034-b362-baf8076a0c9c
+  Mesh: !<reference> dcfbd640-1dad-4f22-80ae-5d2ad159caaa
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
 - !<RenderMeshVisual/b64652b3-d630-4b83-914a-591d46b2b43e>
   PrefabRemaps:
     []
@@ -6166,6 +6642,21 @@
     []
   Components:
     - !<own> 1c42481f-1a6f-40e6-8b87-45062580801b
+- !<SceneObject/d1f7aa8e-f496-47a0-b9b6-a95e060fcaf1>
+  PrefabRemaps:
+    []
+  Name: TiltHandle0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: -3.350000, y: -0.620000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 0.580000, y: 0.580000, z: 0.580000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 932c30ef-0752-4ed7-a33f-fa1fdc82f3e5
 - !<SceneObject/d2d796de-6cde-41cb-a3de-e749a25650b9>
   PrefabRemaps:
     []
@@ -6212,6 +6703,21 @@
   ScriptTypes:
     "":
       {}
+- !<SceneObject/d400da79-0450-44a1-b2e0-406304bc2e9a>
+  PrefabRemaps:
+    []
+  Name: TiltTick4
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 1.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 0.110000, y: 0.110000, z: 0.110000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 824d5ff9-d572-4aee-9157-972839b575a8
 - !<SceneObject/d4a9c5e3-fe96-4824-9b20-59f5ad39eabd>
   PrefabRemaps:
     []
@@ -6521,6 +7027,21 @@
     - !<own> d4a9c5e3-fe96-4824-9b20-59f5ad39eabd
   Components:
     []
+- !<SceneObject/dd8aecb5-529d-49c3-a92a-c19ef90b48c4>
+  PrefabRemaps:
+    []
+  Name: TiltTick1
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: -2.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 0.110000, y: 0.110000, z: 0.110000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 8527c770-e83c-4e45-a8b1-001c9c8c24a7
 - !<SceneObject/dd9b1e8c-528d-4dcf-a69d-c46cdfb5e0c8>
   PrefabRemaps:
     []
@@ -6554,6 +7075,7 @@
     - !<own> 32177d17-3aa7-49f3-972e-85796694ac0c
     - !<own> c37e017d-143b-42c5-83f7-38b697642881
     - !<own> 9bb6ac47-3596-49d9-8604-17e30b9ff3eb
+    - !<own> 4d410b41-36b8-486c-87c8-2e76c61a1a11
   Components:
     []
 - !<SceneObject/dfa8470c-8874-47dd-b7aa-0043efbb322d>
@@ -6661,6 +7183,21 @@
     []
   Components:
     - !<own> 381f0c18-f89e-429d-a568-cff2907aaa94
+- !<SceneObject/e29ad335-2304-4ba0-af03-f63857363fb0>
+  PrefabRemaps:
+    []
+  Name: TiltHandle23
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: -0.620000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 0.580000, y: 0.580000, z: 0.580000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 8cde4c2e-f9dc-4269-81b8-57e82dfa1a38
 - !<SceneObject/e2ba526d-75d1-466b-86a5-9cd7c42dca84>
   PrefabRemaps:
     []
@@ -6691,6 +7228,91 @@
     []
   Components:
     - !<own> 74e455ea-e88a-41a9-afbe-2148556c3293
+- !<Text/e3632566-91b5-4ecb-bf0b-2511cb4e8a97>
+  PrefabRemaps:
+    []
+  Name: Text
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Text: DRAG KNOB  ·  PINCH TO TILT
+  CustomMaterial: !<reference> 00000000-0000-0000-0000-000000000000
+  Editable: false
+  ShowEditingPreview: true
+  TouchHandler: !<reference> 00000000-0000-0000-0000-000000000000
+  EnableRichText: false
+  SizeToFit: false
+  FontSize: 26.000000
+  FontSource: !<reference> 00000000-0000-0000-0000-000000000000
+  PreferredStyle: Regular
+  LayoutRect:
+    left: -7.500000
+    bottom: -2.250000
+    right: 7.500000
+    top: 2.250000
+  DebugRenderLayoutRect: false
+  OverflowVertical: Overflow
+  OverflowHorizontal: Overflow
+  Fill: !<TextFill>
+    Mode: Solid
+    Color: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+    Texture: !<reference> 00000000-0000-0000-0000-000000000000
+    ColorTint: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+    TileCount: 5.000000
+    TileZone: Rect
+    TextureStretch: FitWidth
+  BlendMode: PremultipliedAlphaAuto
+  Outline: !<OutlineSettings>
+    Enabled: false
+    Fill: !<TextFill>
+      Mode: Solid
+      Color: {x: 0.000000, y: 0.000000, z: 0.000000, w: 1.000000}
+      Texture: !<reference> 00000000-0000-0000-0000-000000000000
+      ColorTint: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+      TileCount: 5.000000
+      TileZone: Rect
+      TextureStretch: FitWidth
+    Size: 0.250000
+  Dropshadow: !<DropshadowSettings>
+    Enabled: false
+    Fill: !<TextFill>
+      Mode: Solid
+      Color: {x: 0.000000, y: 0.000000, z: 0.000000, w: 1.000000}
+      Texture: !<reference> 00000000-0000-0000-0000-000000000000
+      ColorTint: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+      TileCount: 5.000000
+      TileZone: Rect
+      TextureStretch: FitWidth
+    OffsetX: 0.250000
+    OffsetY: 0.250000
+  Background: !<BackgroundSettings>
+    Enabled: false
+    Fill: !<TextFill>
+      Mode: Solid
+      Color: {x: 0.000000, y: 0.000000, z: 0.000000, w: 1.000000}
+      Texture: !<reference> 00000000-0000-0000-0000-000000000000
+      ColorTint: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+      TileCount: 5.000000
+      TileZone: Rect
+      TextureStretch: FitWidth
+    Margins:
+      left: 0.000000
+      bottom: 0.000000
+      right: 0.000000
+      top: 0.000000
+    CornerRadius: 0.000000
+  AdvancedLayout: !<TextAdvancedLayout>
+    ExtentsTarget: !<reference> 00000000-0000-0000-0000-000000000000
+    LetterSpacing: 0.000000
+    LineSpacing: 1.000000
+    CapitalizationOverride: None
+  DepthTest: false
+  TwoSided: false
 - !<SceneObject/e42bbb9f-e951-4432-be2e-3cc712b1fc33>
   PrefabRemaps:
     []
@@ -6906,6 +7528,21 @@
     []
   Components:
     - !<own> 0327c73e-f410-4142-b3dc-6bd6a359a91f
+- !<SceneObject/e8841521-fbe6-4d50-9c25-262df193be81>
+  PrefabRemaps:
+    []
+  Name: TiltHandle45
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 3.350000, y: -0.620000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 0.580000, y: 0.580000, z: 0.580000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 6af6405c-4636-4d86-b68c-4d20849b81f5
 - !<RenderMeshVisual/e8e1a1b6-826f-4ec5-923d-f871aa27ecf6>
   PrefabRemaps:
     []
@@ -7039,6 +7676,21 @@
     []
   Components:
     - !<own> e6492d2c-d40a-42f5-89da-e7f1b37b4f26
+- !<SceneObject/ed8bcdce-eb60-4147-8c58-51878f417e10>
+  PrefabRemaps:
+    []
+  Name: TiltTick5
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 2.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 0.110000, y: 0.110000, z: 0.110000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> b5bf56a2-9aeb-481b-9778-1f377ecfb3ae
 - !<SceneObject/edce4155-521a-4bd0-b630-a7db77567cae>
   PrefabRemaps:
     []
@@ -7069,6 +7721,26 @@
     []
   Components:
     - !<own> 4fa39c02-a3ea-459b-b40d-1c9c4e987d7f
+- !<RenderMeshVisual/eef35f22-2a82-4a77-a91e-1c7fac267760>
+  PrefabRemaps:
+    []
+  Name: Render Mesh Visual
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 2c280867-5d2a-4034-b362-baf8076a0c9c
+  Mesh: !<reference> dcfbd640-1dad-4f22-80ae-5d2ad159caaa
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
 - !<RenderMeshVisual/ef2abcf7-1d5e-4eeb-af38-9c9ff5617b7d>
   PrefabRemaps:
     []
@@ -7294,6 +7966,21 @@
     - !<own> 181c239f-175e-4912-94fc-d37a2599b2d6
   Components:
     []
+- !<SceneObject/f6a75bbc-274a-48a5-b5a7-b52a47e7dac6>
+  PrefabRemaps:
+    []
+  Name: TiltTick0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: -3.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 0.110000, y: 0.110000, z: 0.110000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 4f436c18-f021-4ce4-a131-df2ff2c2adf9
 - !<RenderMeshVisual/f6ff5840-52fe-4145-8e10-b4d0c99e3b6f>
   PrefabRemaps:
     []
@@ -7524,6 +8211,26 @@
   Materials:
     - !<reference> 267417a8-4a7a-472b-a750-0f2ff48f4b59
   Mesh: !<reference> fd658220-de6b-4c87-af3a-4f0cfa6daf72
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<RenderMeshVisual/ff016933-9989-4f85-baf4-c55622318976>
+  PrefabRemaps:
+    []
+  Name: Render Mesh Visual
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 2c280867-5d2a-4034-b362-baf8076a0c9c
+  Mesh: !<reference> dcfbd640-1dad-4f22-80ae-5d2ad159caaa
   Skin: !<reference> 00000000-0000-0000-0000-000000000000
   BlendShapesEnabled: true
   BlendNormals: false
