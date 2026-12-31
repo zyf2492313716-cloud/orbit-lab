@@ -6,6 +6,8 @@
     - !<own> 0005641c-028d-459a-0000-000000014b4d
     - !<own> f5d74682-203a-4970-81ea-9fa7b88c96bb
     - !<own> 814b6436-7a22-45bb-a774-c64e03c2b198
+    - !<own> 525fab0d-5e18-4015-8aa5-be51375b3d51
+    - !<own> 12fe70f6-4d47-4e5a-b802-826070254e65
   layers: !<Layers/267ee9a7-aff2-4f9d-9a49-f71214747d03>
     userLayers:
       - id: 1
@@ -679,6 +681,21 @@
     - !<own> a6af4948-9adc-4052-ae22-db902dd2764e
   Components:
     []
+- !<SceneObject/12fe70f6-4d47-4e5a-b802-826070254e65>
+  PrefabRemaps:
+    []
+  Name: LeafIndex
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> b0881a04-936a-4b05-ae51-109bc5c78bc0
 - !<RenderMeshVisual/1314fd4d-abc7-4cab-b56c-9c2a6561130a>
   PrefabRemaps:
     []
@@ -2104,6 +2121,21 @@
     []
   Components:
     - !<own> c05b146a-668d-4af4-8126-6d3ca576c695
+- !<SceneObject/525fab0d-5e18-4015-8aa5-be51375b3d51>
+  PrefabRemaps:
+    []
+  Name: LEAF Plugin Bridge
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 5eb076b2-a857-438f-bc6a-ce48e13c7139
 - !<SceneObject/52ecefe4-5642-445a-ad16-52ce818076bc>
   PrefabRemaps:
     []
@@ -2239,6 +2271,22 @@
   BlendNormals: false
   BlendShapes:
     {}
+- !<ScriptComponent/5eb076b2-a857-438f-bc6a-ce48e13c7139>
+  PrefabRemaps:
+    []
+  Name: MessagingBridge
+  Enabled: true
+  ScriptAsset: !<reference> 9aa407db-2872-4afc-a162-cf7faf2a0f29
+  ScriptInputsDefault:
+    {}
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      {}
+  ScriptTypes:
+    "":
+      {}
 - !<SceneObject/5ed6ef1b-1416-421d-a9c6-7c287a9f4205>
   PrefabRemaps:
     []
@@ -3973,6 +4021,22 @@
     []
   Components:
     - !<own> 474bf116-58b6-40be-959f-acf5072e8866
+- !<ScriptComponent/b0881a04-936a-4b05-ae51-109bc5c78bc0>
+  PrefabRemaps:
+    []
+  Name: OrbitScenarioIndex
+  Enabled: true
+  ScriptAsset: !<reference> 3d409318-368c-4698-a704-72e744478c94
+  ScriptInputsDefault:
+    {}
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      {}
+  ScriptTypes:
+    "":
+      {}
 - !<SceneObject/b22d97e6-4c06-4135-af29-d26adb2b9d86>
   PrefabRemaps:
     []

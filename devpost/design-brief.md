@@ -4,6 +4,8 @@ status: approved
 
 # Design brief: Orbit Lab
 
+> Build update (Dec 31, 2026): this brief is kept as the original planning document. The final Lens adds the geometric daylight model, a zero-tilt third question and the Tilt Lab; the Preview click path now uses a scene-level `TapEvent` rather than `InteractionComponent`. See `README.md` and `devpost/build-notes.md` for the current behaviour and `devpost/clad-evidence.md` for the LEAF test evidence.
+
 ## The one spatial moment
 Standing in a room, the user sees a Sun-centred model of Earth's orbit about arm's length away and slightly below eye level. Earth travels around the Sun with its axis tilted 23.5°, the Moon circles Earth, and a compact HUD reads out the current day, season and length of daylight at 40°N. A pinch moves the model one month forward; a palm tap pauses or resumes the year.
 
